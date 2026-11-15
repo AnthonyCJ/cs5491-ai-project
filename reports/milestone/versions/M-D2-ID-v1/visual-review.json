@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "issues": [],
+  "document_revision": "R5-provenance-wording",
+  "pdf_sha256": "d5b683e66eefb5647f699befad52adb6b09a9eb83fe8256beb21e516b645084c",
+  "actual_pages_viewed": 4,
+  "inspection_started_at_utc": "2026-11-13T14:16:48.886Z",
+  "inspection_completed_at_utc": "2026-11-13T14:17:24.902Z",
+  "recorded_at_utc": "2026-11-13T14:18:00.259Z",
+  "page_findings": [
+    {
+      "page": 1,
+      "result": "passed",
+      "observed": "Title and authorized identities readable; sections 1–2 complete; levels, subscripts, costs and search-hint paragraph display correctly; no clipping or overlap."
+    },
+    {
+      "page": 2,
+      "result": "passed",
+      "observed": "Exact new provenance sentence and retained 5 October no-new-search statement visible; 2⁵³, strict/weak inequalities, powers and arrows remain readable; no missing text or abnormal pagination."
+    },
+    {
+      "page": 3,
+      "result": "passed",
+      "observed": "Four-row comparison table, both 15-condition plots, 10³ ms label, captions, n₁/n₂ and full resource paragraph readable; no overlapping labels or truncated content."
+    },
+    {
+      "page": 4,
+      "result": "passed",
+      "observed": "Cost explanations, same-machine scope, unchanged grading/publication limitations, visible full homepage and fixed evidence references complete; no clipping or overlap."
+    }
+  ],
+  "new_page_inspection": true,
+  "prior_visual_record_reused": false,
+  "previous_pdf_sha256": "e5fd834be2b2faa7dc0093b3be1c019a74bd868f1be832cac6471bd011ccb701",
+  "T3_whole_package_human_acceptance": "not asserted",
+  "user_acceptance": "pending",
+  "D2_complete": false,
+  "renderer": "pypdfium2",
+  "renderer_version": "5.13.0",
+  "dpi": 150,
+  "rendered_pages": [
+    {
+      "page": 1,
+      "file": "page-1.png",
+      "width": 1241,
+      "height": 1754,
+      "sha256": "3028ceed2d3a36f9495211fc7e5483898598f2b78b9bc27cf1efe19873edccae"
+    },
+    {
+      "page": 2,
+      "file": "page-2.png",
+      "width": 1241,
+      "height": 1754,
+      "sha256": "9df0b67d8b999bacf5fdeedeeb898eb9a0acc8616fc6e201a4d77bd7cad8eeb7"
+    },
+    {
+      "page": 3,
+      "file": "page-3.png",
+      "width": 1241,
+      "height": 1754,
+      "sha256": "5d4c374ae75183ef2a14f5672cd37d5da026692af82ecb0232c68b15fbbe02ee"
+    },
+    {
+      "page": 4,
+      "file": "page-4.png",
+      "width": 1241,
+      "height": 1754,
+      "sha256": "c03b6c1132d668ef864809c96b738dec901bdecdfdd35e13fbb398bbe55abd1c"
+    }
+  ],
+  "inspection_method": "Assistant actually read all four newly rendered R5 pages; R4 visual findings were not reused."
+}

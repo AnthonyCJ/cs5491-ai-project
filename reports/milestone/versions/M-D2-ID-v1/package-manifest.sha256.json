@@ -1,0 +1,30 @@
+{
+  "artifact_version": "M-D2-ID-v1",
+  "document_revision": "R5-provenance-wording",
+  "recorded_at_utc": "2026-11-13T14:44:52.299684+00:00",
+  "status": "user accepted; D2 complete; local only, awaiting separately authorized later publication",
+  "files": {
+    "README.md": "2e1729ff13ba9a81992675ccb839fd3d8d4016401e1c99a54e5718c4cdc78b75",
+    "build-info.json": "3cd94a0a822ebb169aa6821f6e1bd401ce8ec846b80e4b9b93f492ac74c92a48",
+    "build_milestone.py": "dc952d5f589d375e935d57a9ad1ec57f9946aa3cfa880e2d2b75cb20d012d5f6",
+    "check_milestone.py": "38b7a8eb3f0370dda5cd0134442559f7d79ec80e779e572e2ebef260ab591ac0",
+    "comparison-data.json": "0745c45a3df83f80885faff45138d61f989faf33679504e9dad5dd76f352a03b",
+    "document-check.json": "e65f9a8351987eb61e0355a4e9c154faca340ce4013ac54f81f79b2fa44d8193",
+    "evidence.md": "0a85d5c4ce7012b0eadcbe7b94a9a4ab7c10ba29b0cbb02542eed329de50f42d",
+    "identity.json": "68471010d8a0b95a1ecd9bf9cef2fe8f6e8700c99bd072eebf54cc0a6cc1fc78",
+    "method-details.md": "f4cf24e67b5fbb8688478249ef5d124d640ab8cec08c4ebc1f5fb845bfa49b1e",
+    "milestone.md": "6e77e910a1ff82fb917cda1c9c3d71a0ac8407b98df31a3708f861d978eb63ac",
+    "milestone.pdf": "d5b683e66eefb5647f699befad52adb6b09a9eb83fe8256beb21e516b645084c",
+    "render_review.py": "bd59278ffcb8fa10ef277cf3a9a990279ce39cb498a07d8906fc7ec0637ea590",
+    "reproduction-formal-comparison.csv": "4e3a02eac58b895d40937b1ab078a0987445f30e0b408a1bee67118e58435b27",
+    "reproduction-note.md": "f0381a8600e2c93191108beefc86ba7655875008a667cf343862d966f33941a5",
+    "reproduction-summary.json": "6db0ed6ee9b4215686f89ad65e68eaed91d60852d8711776af73b384beef7e3d",
+    "requirements-document.txt": "e1b7070651297ac6b376fc9ec4134a75b74c6811d78109276993612afc3bafac",
+    "resolved-source.md": "a3b876b210e5dfcc5bb87367732a26622c2eade6f2f3ec68eed176f0d6c738dd",
+    "review-status.json": "428c02d848e3425e88479fbfddf3373c38b087bb20e6304f543b938245fe7f25",
+    "sources.json": "8385db207e609f23e6a973731b6e50cea15cea2658a6d9c634147f2a42d3d030",
+    "visual-review.json": "53531c2a496845d11c0ff7e0c552658c4fca291a6571b2eb924610d89ff1d4f2"
+  },
+  "user_acceptance": "accepted",
+  "D2_complete": true
+}

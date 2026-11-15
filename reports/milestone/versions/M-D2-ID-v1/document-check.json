@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "issues": [],
+  "pdf_sha256": "d5b683e66eefb5647f699befad52adb6b09a9eb83fe8256beb21e516b645084c",
+  "checked_at_utc": "2026-11-13T14:15:50.595975+00:00",
+  "pages": [
+    {
+      "page": 1,
+      "width": 595.2756,
+      "height": 841.8898,
+      "fonts": [
+        "AAAAAA+TimesNewRomanPS-BoldMT",
+        "AAAAAA+TimesNewRomanPSMT"
+      ],
+      "font_sizes": [
+        12.0
+      ],
+      "characters": 2496,
+      "out_of_margin_characters": 0
+    },
+    {
+      "page": 2,
+      "width": 595.2756,
+      "height": 841.8898,
+      "fonts": [
+        "AAAAAA+TimesNewRomanPS-BoldMT",
+        "AAAAAA+TimesNewRomanPSMT"
+      ],
+      "font_sizes": [
+        12.0
+      ],
+      "characters": 2601,
+      "out_of_margin_characters": 0
+    },
+    {
+      "page": 3,
+      "width": 595.2756,
+      "height": 841.8898,
+      "fonts": [
+        "AAAAAA+TimesNewRomanPS-BoldMT",
+        "AAAAAA+TimesNewRomanPSMT"
+      ],
+      "font_sizes": [
+        12.0
+      ],
+      "characters": 1909,
+      "out_of_margin_characters": 0
+    },
+    {
+      "page": 4,
+      "width": 595.2756,
+      "height": 841.8898,
+      "fonts": [
+        "AAAAAA+TimesNewRomanPS-BoldMT",
+        "AAAAAA+TimesNewRomanPSMT"
+      ],
+      "font_sizes": [
+        12.0
+      ],
+      "characters": 2847,
+      "out_of_margin_characters": 0
+    }
+  ],
+  "source_paragraphs_checked": 38,
+  "formal_conditions_checked": 30,
+  "placements": [
+    {
+      "case_id": "mlp-L13",
+      "nodes": 27,
+      "edges": 29
+    },
+    {
+      "case_id": "mlp-L14",
+      "nodes": 25,
+      "edges": 27
+    },
+    {
+      "case_id": "attention-L05",
+      "nodes": 72,
+      "edges": 79
+    },
+    {
+      "case_id": "attention-L06",
+      "nodes": 70,
+      "edges": 77
+    }
+  ],
+  "pdf_links": [
+    "https://github.com/AnthonyCJ/cs5491-ai-project",
+    "https://github.com/AnthonyCJ/cs5491-ai-project/tree/ad6d8e47c4af9a05901369ca2dcf110c7b522b94/results/T2-FORMAL-20261004-004",
+    "https://github.com/AnthonyCJ/cs5491-ai-project/tree/ad6d8e47c4af9a05901369ca2dcf110c7b522b94/results/T3-ANALYSIS-20261005-001",
+    "https://github.com/AnthonyCJ/cs5491-ai-project/tree/ad6d8e47c4af9a05901369ca2dcf110c7b522b94"
+  ],
+  "repository_inputs_checked": 264,
+  "new_solver_or_scorer_calls": 0,
+  "document_revision": "R5-provenance-wording",
+  "mathematical_character_counts": {
+    "³": {
+      "source": 1,
+      "pdf": 2
+    },
+    "×": {
+      "source": 2,
+      "pdf": 2
+    },
+    "ᵤ": {
+      "source": 2,
+      "pdf": 2
+    },
+    "ᵥ": {
+      "source": 9,
+      "pdf": 9
+    },
+    "⁵": {
+      "source": 2,
+      "pdf": 2
+    },
+    "⁷": {
+      "source": 1,
+      "pdf": 1
+    },
+    "⁹": {
+      "source": 1,
+      "pdf": 1
+    },
+    "⁻": {
+      "source": 3,
+      "pdf": 3
+    },
+    "₁": {
+      "source": 3,
+      "pdf": 3
+    },
+    "₂": {
+      "source": 3,
+      "pdf": 3
+    },
+    "→": {
+      "source": 3,
+      "pdf": 3
+    },
+    "−": {
+      "source": 2,
+      "pdf": 2
+    },
+    "≤": {
+      "source": 1,
+      "pdf": 1
+    }
+  },
+  "formula_paragraphs_included_in_full_source_correspondence": true,
+  "normalization": "NFC plus whitespace removal only; mathematical identity retained",
+  "repository_homepage_visible_and_clickable_once": true,
+  "visual_inspection": "separate assistant page inspection required",
+  "T3_whole_package_human_acceptance": "not asserted",
+  "user_acceptance": "pending"
+}

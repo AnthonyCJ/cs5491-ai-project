@@ -17,7 +17,14 @@ Inspect the two historical report PDFs and all five pages: one Proposal page and
 four Milestone pages. Their page images are listed in each task's `render.json`,
 directly beside `proposal.pdf` or `milestone.pdf`, `receipt.json` and format records.
 If the current terminology Proposal is separately rebuilt, inspect its additional
-one-page PDF separately; its new-environment compatibility is not inherited.
+one-page PDF separately; its new-environment compatibility is not inherited. The later isolated reproduction did perform that
+separate one-page inspection; see [the dated summary](verification-20261114.md).
+A new build still requires its own inspection.
+
+Current Milestone M-D2-ID-v1 / R5 has a separate four-page route in the
+[reproduction guide](reproduction.md). It needs the complete D2 companion, absent
+from fixed candidate 02. Do not treat the five historical pages or the later
+six-page existing-report scope as its page checks.
 
 Read the actual Markdown instructions and tables, and verify local links. Record
 files/hashes and what was actually viewed. A successful render or a queued preview
@@ -32,6 +39,15 @@ The retained utilities support traceable rendering into complete images and
 process-control checks. They were exercised during historical R6/R7 inspection;
 a newly provisioned toolchain needs its own check. No browser protections should
 be disabled to obtain a successful result.
+
+The existing rendering route was also used in the accepted isolated reproduction.
+That evidence shares its installed viewing tools; a fresh complete viewing-stack
+installation remains untested. Before any controlled launch, check executable
+and package identities, the full temporary/profile/internal paths and a new empty
+output directory. Record actual process creation, identity, exit and cleanup.
+Shorter paths succeeded in the recorded configuration but were not established
+as the unique cause of an earlier failure. Do not weaken controls or repeat an
+attempt without a justified, bounded plan.
 
 Use explicit existing or separately acquired paths:
 
@@ -49,11 +65,13 @@ for numerical execution; do not assert source-rendered viewing if they are absen
 
 Create a new request JSON under a fresh local output directory, listing all actual
 package-relative paths for one format. Obtain the figure paths from the newly
-generated manifests, not from a historical capability example. For Markdown:
+generated manifests, not from a historical capability example. The following
+Markdown request targets the complete Milestone grading version, not fixed candidate 02,
+which lacks several listed files:
 
 ```powershell
 $viewRequest = "results/local-$readerRunPrefix-record/markdown-inputs.json"
-@{files=@('README.md','docs/installation-unverified.md','docs/reproduction.md','docs/grading.md','docs/reader-visual.md','docs/reader-acceptance.md','docs/public-scope.md','docs/version-map.md','reports/README.md')} | ConvertTo-Json | Set-Content -LiteralPath $viewRequest -Encoding utf8
+@{files=@('README.md','docs/installation.md','docs/installation-unverified.md','docs/reproduction.md','docs/grading.md','docs/reader-visual.md','docs/reader-acceptance.md','docs/existing-environment.md','docs/public-scope.md','docs/version-map.md','docs/verification-20261114.md','docs/historical-evidence.md','docs/milestone-submission.md','reports/README.md','reports/proposal/README.md','reports/milestone/README.md')} | ConvertTo-Json | Set-Content -LiteralPath $viewRequest -Encoding utf8
 & $ReaderPwsh -NoProfile -File scripts/reader-visual.ps1 -Runtime $VisualNode -Task markdown -Request $viewRequest -Output "results/local-$readerRunPrefix-markdown-view" -Modules $VisualModules -Browser $VisualBrowser -LimitSeconds 120
 if ($LASTEXITCODE -ne 0) { throw 'Markdown rendering failed' }
 ```

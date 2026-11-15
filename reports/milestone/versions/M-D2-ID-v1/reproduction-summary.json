@@ -1,0 +1,60 @@
+{
+  "kind": "derived report supplement from previously recorded checks; no new execution",
+  "recorded_date": "2026-11-13",
+  "engineering_commit": "ad6d8e47c4af9a05901369ca2dcf110c7b522b94",
+  "engineering_tag": "engineering-candidate-20261113-02",
+  "files_in_anonymous_snapshot": 574,
+  "commits_in_snapshot": 11,
+  "snapshot_manifest_sha256": "3f1ff0e54e39a8a786db73de97a81bf2ffcdf61c0c07d6a39b5cd65e6599f5d2",
+  "formal": {
+    "conditions": 30,
+    "saved_checks": 30,
+    "frozen_exact_matches": 30,
+    "strict_same_input_improvements": 30,
+    "max_teacher_error_ms": "2E-11"
+  },
+  "preliminary": {
+    "conditions": 30,
+    "tiny_examples": 6
+  },
+  "figures": {
+    "png_groups": 13,
+    "svg_groups": 13
+  },
+  "old_reports": {
+    "versions": [
+      "P-D1-ID-v1",
+      "M-MAINLINE-ID-v2",
+      "P-TERMS-ID-v1"
+    ],
+    "total_pages": 6
+  },
+  "original_candidate_installation_passed": false,
+  "corrected_engineering_public_chain_closed": true,
+  "engineering_reproduction_user_accepted": true,
+  "new_report_user_accepted": false,
+  "T3_whole_package_human_acceptance": "not asserted",
+  "shared": [
+    "Windows installation",
+    "hardware",
+    "viewing stack",
+    "licensed fonts"
+  ],
+  "not_demonstrated": [
+    "another machine",
+    "new operating system",
+    "installation of an entirely new viewing stack",
+    "complete project final-verification-stage (S6) acceptance",
+    "encoding completeness from rerun alone",
+    "unique root cause of old viewing failure"
+  ],
+  "reproduction_timings_substituted_for_T2": false,
+  "raw_receipts_included": false,
+  "source_record_sha256": {
+    "technical_audit": "b04cefbcd0e89d769c84d90d0cb419a981f770277a6b6e9218462eca62669691",
+    "chain_closure": "ccd0bb60e6e93613edae662cbae1834f82a1cd6d058e008edce7838ef1540319",
+    "acceptance": "cc97c4b9d3cf7c6799322d7542eb12f95e500783f08b55dd8e1de14f02fa2a1d",
+    "formal_comparison": "4e3a02eac58b895d40937b1ab078a0987445f30e0b408a1bee67118e58435b27"
+  },
+  "publication": "prepared locally; awaiting later unified publication"
+}

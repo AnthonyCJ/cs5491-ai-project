@@ -1,0 +1,45 @@
+{
+  "artifact_version": "M-D2-ID-v1",
+  "document_revision": "R5-provenance-wording",
+  "created_at_utc": "2026-11-13T14:04:40.880143+00:00",
+  "source_sha256": "6e77e910a1ff82fb917cda1c9c3d71a0ac8407b98df31a3708f861d978eb63ac",
+  "generator_sha256": "dc952d5f589d375e935d57a9ad1ec57f9946aa3cfa880e2d2b75cb20d012d5f6",
+  "sources_sha256": "8385db207e609f23e6a973731b6e50cea15cea2658a6d9c634147f2a42d3d030",
+  "pdf_sha256": "d5b683e66eefb5647f699befad52adb6b09a9eb83fe8256beb21e516b645084c",
+  "resolved_source_sha256": "a3b876b210e5dfcc5bb87367732a26622c2eade6f2f3ec68eed176f0d6c738dd",
+  "comparison_data_sha256": "0745c45a3df83f80885faff45138d61f989faf33679504e9dad5dd76f352a03b",
+  "identity_sha256": "68471010d8a0b95a1ecd9bf9cef2fe8f6e8700c99bd072eebf54cc0a6cc1fc78",
+  "page_count": 4,
+  "format": {
+    "paper": "A4",
+    "font": "Times New Roman",
+    "font_pt": 12,
+    "leading_pt": 12,
+    "margins_cm": [
+      2.5,
+      2.5,
+      2.5,
+      2.5
+    ]
+  },
+  "fonts_sha256": {
+    "times.ttf": "0bf1b21b27b370039b60eca23d532c3fe3fb308750d8f13816db70a6cb666804",
+    "timesbd.ttf": "cb8f85dedb0ab01792baad20da28d26773485ac9c21e112bb5c511a8b2001eee"
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "reportlab": "4.4.9"
+  },
+  "resolved_values": {
+    "SOLVE_SUM": "10.6563",
+    "CORE_RSS": "117.895",
+    "ATTEMPT_WALL": "201.9114",
+    "CPU_SUM": "220.5156"
+  },
+  "repository_inputs_checked": 264,
+  "new_solver_or_scorer_calls": 0,
+  "mathematical_typography": "Unicode subscripts, superscripts and mathematical signs in embedded Times New Roman at 12 pt; no smaller font runs",
+  "human_acceptance": "pending",
+  "publication": "local only, awaiting later unified publication",
+  "milestone_grading_release_designated": false
+}
