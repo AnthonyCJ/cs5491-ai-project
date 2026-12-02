@@ -44,6 +44,21 @@ class Table3Tests(unittest.TestCase):
         result = verify_table3(self.tables, self.condition)
         self.assertEqual((result["case"], result["difference"], result["signed_saving_ms"], result["unit"]),
                          ("attention-L05", "Baseline minus optimized", "7859.9054", "ms"))
+        self.assertEqual((result["B1_ciphertexts"], result["B2_pairs"], result["course_refresh_counts"]),
+                         ([9, 10], [8, 8], [17, 18]))
+
+    def test_each_refresh_metric_must_match_its_side_and_named_row(self):
+        for side in ("baseline", "optimized"):
+            for field in ("n_b1", "n_b2", "n_bootstrap"):
+                for source in ("frozen", "row"):
+                    with self.subTest(side=side, field=field, source=source):
+                        condition = deepcopy(self.condition)
+                        if source == "frozen":
+                            condition["frozen"][side]["metrics"][field] += 1
+                        else:
+                            condition["row"][side + "_" + field] += 1
+                        with self.assertRaisesRegex(ValueError, f"report §3 p. 4 Table 3 / {side}/{field}"):
+                            verify_table3(self.tables, condition)
 
     def test_metadata_must_describe_the_audited_comparison(self):
         path = self.tables / "table-3.data.json"

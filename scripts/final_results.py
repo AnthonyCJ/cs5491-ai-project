@@ -121,6 +121,11 @@ def main():
         selected = [c for c in audit["conditions"] if c.get("case_id") == TABLE3_CASE]
         match(len(selected), 1, TABLE3 + " / audit/case_id count for " + TABLE3_CASE)
         result = verify_table3(args.report / "tables", selected[0])
+        observations = args.report / "observations.json"
+        if (args.report / "index.json").exists() or (args.report / "receipt.json").exists():
+            match(observations.is_file(), True, TABLE3 + " / published/observations.json")
+        if observations.is_file():
+            match(t3.read(observations).get("TABLE-3"), result, TABLE3 + " / published")
         print(
             f"TABLE-3 | {result['case']} | saving {result['signed_saving_ms']} {result['unit']} | "
             f"{result['percentage_4dp']}% | {result['difference']}"

@@ -7,7 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import generate_t3 as t3
-from final_audit import ROOT, S1, T3, match
+from final_audit import METRICS, ROOT, match
 from final_diagrams import SVG, tag, label
 
 HEADERS = ["Cost component", "Baseline", "Optimized", "Baseline − optimized"]
@@ -21,6 +21,7 @@ CATEGORIES = (
 TABLE3 = "TABLE-3 / report §3 p. 4 Table 3"
 TABLE3_MODULE, TABLE3_LEVEL = "attention", 5
 TABLE3_CASE = f"{TABLE3_MODULE}-L{TABLE3_LEVEL:02}"
+TABLE3_MEANING = "Whole-graph instructor-model estimated latency"
 CHAIN_NAMES = ["direct", "M", "B1", "B1 → M", "B2", "B2 → M"]
 
 
@@ -48,8 +49,9 @@ def verify_table3(directory, condition):
 
     The comparison row identifies the block and level. The two frozen audits
     supply exact model costs and counts. Return the checked labels, named cells,
-    signed saving, same-level denominator and percentage. A mismatched identity,
-    unit, direction or cell raises ValueError with the report location and field.
+    signed saving, same-level denominator, percentage and both sides' B1
+    ciphertexts, B2 pairs and course refresh totals. A discrepancy with the
+    named row or the pinned comparison fails at the affected report field.
     """
     meta = t3.read(directory / "table-3.data.json")
     audit_row = condition["row"]
@@ -59,6 +61,7 @@ def verify_table3(directory, condition):
     match(audit_row.get("l_init"), TABLE3_LEVEL, TABLE3 + " / audit/row/l_init")
     match(meta.get("case"), audit_row["case_id"], TABLE3 + " / case")
     match(meta.get("unit"), "ms", TABLE3 + " / unit")
+    match(meta.get("meaning"), TABLE3_MEANING, TABLE3 + " / meaning")
     with (directory / "table-3.csv").open(encoding="utf-8", newline="") as stream:
         reader = csv.reader(stream)
         header, rows = next(reader, []), list(reader)
@@ -79,7 +82,23 @@ def verify_table3(directory, condition):
     match(D(rows[-1][3]), saving, TABLE3 + " / Total / " + header[3])
     match(D(str(audit_row["saving_ms"])), saving, TABLE3 + " / audit/row/saving_ms")
     match(D(str(audit_row["reduction_percent"])), percentage, TABLE3 + " / audit/row/reduction_percent")
-    match(rows[-1][-1], "7859.9054", TABLE3 + " / net saving")
+    _, frozen_rows, *_ = t3.load_inputs()
+    pinned = next(row for row in frozen_rows if row["case_id"] == TABLE3_CASE)
+    counts = {"B1_ciphertexts": [], "B2_pairs": [], "course_refresh_counts": []}
+    for side in ("baseline", "optimized"):
+        metrics = condition["frozen"][side]["metrics"]
+        for field, output in (("n_b1", "B1_ciphertexts"), ("n_b2", "B2_pairs"),
+                              ("n_bootstrap", "course_refresh_counts")):
+            location = f"{TABLE3} / {side}/{field}"
+            value = metrics.get(field)
+            named = side + "_" + field
+            match(type(value) is int and type(audit_row.get(named)) is int, True, location + "/integer")
+            match(value, audit_row[named], location)
+            match(value, pinned[named], location + "/frozen comparison")
+            counts[output].append(value)
+        match(metrics["n_bootstrap"], metrics["n_b1"] + metrics["n_b2"],
+              f"{TABLE3} / {side}/n_bootstrap = B1 ciphertexts + B2 pairs")
+    match(audit_row, pinned, TABLE3 + " / audit/pinned row")
     return {
         **meta,
         "columns": header,
@@ -87,10 +106,7 @@ def verify_table3(directory, condition):
         "signed_saving_ms": rows[-1][-1],
         "same_level_denominator_ms": rows[-1][1],
         "percentage_4dp": f"{percentage:.4f}",
-        "B1_ciphertexts": [
-            condition["frozen"][s]["metrics"]["n_b1"] for s in ("baseline", "optimized")
-        ],
-        "B2_pairs": [condition["frozen"][s]["metrics"]["n_b2"] for s in ("baseline", "optimized")],
+        **counts,
     }
 
 
@@ -426,6 +442,13 @@ def generate(audit, out):
         optimized = {"path": source["case"], "sha256": source["case_sha256"]}
         for side, expected in (("baseline", baseline), ("optimized", optimized)):
             match(condition["inputs"]["frozen_" + side], expected, f"report-data/{cid}/frozen_{side}")
+            frozen = condition["frozen"][side]
+            location = f"report-data/{cid}/frozen/{side}"
+            for _, key in CATEGORIES:
+                field = "estimated_latency_ms" if key == "total_ms" else key
+                match(D(frozen["costs_ms"][key]), D(row[side + "_" + field]), location + "/" + key)
+            for key in METRICS:
+                match(frozen["metrics"][key], row[side + "_" + key], location + "/" + key)
     tables, figures = out / "tables", out / "figures"
     tables.mkdir()
     figures.mkdir()
@@ -470,7 +493,7 @@ def generate(audit, out):
         {
             "unit": "ms",
             "case": l5["row"]["case_id"],
-            "meaning": "Whole-graph instructor-model estimated latency",
+            "meaning": TABLE3_MEANING,
             "difference": "Baseline minus optimized",
         },
     )
