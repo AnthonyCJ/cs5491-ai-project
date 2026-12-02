@@ -8,7 +8,13 @@ from .s2_placement import reconstruct
 
 
 def validate_solution(original_nodes, original_edges, solution, reference):
-    """Cross-check a feasible assignment without trusting its reported objective."""
+    """Reconstruct the optimized DAG from the supplied original graph and feasible solver
+    assignment, whether loaded from a frozen run or just recomputed. Compare levels, shared
+    activations, counts and the exact model-ms cost against the assignment and instructor
+    scorer. Return placed nodes, edges, independent audit and teacher error in ms. Reject
+    missing feasibility, inconsistent bounds, illegal placements or a teacher difference
+    above 0.0000001 ms.
+    """
     require(solution["has_solution"], "No solution to validate")
     require(solution["status"] in ("FEASIBLE", "OPTIMAL"), "Solution has a non-feasible status")
     require(solution["optimality_proven_for_formulation"] == (solution["status"] == "OPTIMAL"),

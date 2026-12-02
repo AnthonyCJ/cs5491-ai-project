@@ -213,6 +213,9 @@ def verify_side(svg_path, data_path, case_id, side, expected, source):
     labels, changed fees or provenance fail with the affected graph or element.
     """
     data = t3.read(data_path)
+    location = f"{case_id}/{side}"
+    match(data["case_id"], case_id, location + "/labels/case_id")
+    match(data["side"], side, location + "/labels/side")
     for field in ("nodes", "edges", "audit"):
         match(data[field], expected[field], f"{case_id}/{side}/{field}")
     match(data["input"], source, case_id + "/" + side + "/source")
@@ -225,6 +228,16 @@ def verify_side(svg_path, data_path, case_id, side, expected, source):
     elements = {e.get("id"): e for e in root.iter() if e.get("id")}
     match(elements["title"].text, f"{case_id} | {side} complete placement", case_id + "/title")
     nodes, edges, audit = expected["nodes"], expected["edges"], expected["audit"]
+    costs = data["costs_ms"]
+    captions = [node.text for node in root.findall("{" + SVG + "}text")]
+    expected_captions = (
+        ("placement", f"{case_id}  |  {side.capitalize()} placement"),
+        ("latency", f"Estimated inference latency {float(costs['total_ms']):,.4f} ms  |  {len(nodes)} nodes  /  {len(edges)} edges"),
+        ("costs", f"Ordinary {costs['ordinary_ms']}  ·  B1 {costs['bootstrap1_ms']}  ·  B2 {costs['bootstrap2_ms']}  ·  Modswitch {costs['modswitch_ms']}  (ms)"),
+        ("counts", f"B1 ciphertexts {audit['n_b1']}  ·  B2 pairs {audit['n_b2']}  ·  depth {audit['depth']}  ·  budget {audit['budget']}  ·  utilisation {audit['utilisation']:.6f}"),
+    )
+    for name, expected_caption in expected_captions:
+        match(captions.count(expected_caption), 1, location + "/display/" + name + " / " + expected_caption)
     match(
         sorted(e[5:] for e in elements if e.startswith("node-")),
         sorted(n[0] for n in nodes),

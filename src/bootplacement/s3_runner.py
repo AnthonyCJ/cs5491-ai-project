@@ -18,6 +18,7 @@ import platform
 
 from .audit import require
 from .reference import load_reference
+from .frozen_inputs import historical_input
 from .s2_model import METHOD, solve_placement
 from .s2_runner import (ROOT, ResourceSample, baseline_for, digest, git_state,
                         original_graph, read_json, read_json_value, run_examples,
@@ -74,7 +75,7 @@ def preserved_s2():
     verify_manifest(S2)
     record = read_json(S2 / "run.json")
     for name, expected in record["source_version"]["files"].items():
-        require(digest(ROOT / name) == expected, f"Preserved S2 source changed: {name}")
+        require(digest(historical_input(ROOT, name)) == expected, f"Preserved S2 source changed: {name}")
     return {"run_id": record["run_id"], "run_sha256": digest(S2 / "run.json"),
             "artifact_manifest_sha256": digest(S2 / "artifacts.sha256.json"),
             "source_sha256": record["source_version"]["sha256"]}
@@ -305,7 +306,7 @@ def verify(output):
     src = record["source_version"]
     require(hashlib.sha256(json.dumps(src["files"], sort_keys=True).encode()).hexdigest() == src["sha256"], "Source fingerprint mismatch")
     for name, expected in src["files"].items():
-        path = (ROOT / name).resolve()
+        path = historical_input(ROOT, name) if output.resolve() == ROOT / "results/S3-OPT-001" else (ROOT / name).resolve()
         require(path.is_relative_to(ROOT), "Source path escapes repository")
         require(digest(path) == expected, f"Executed source differs: {name}; use the recorded execution commit")
     require(read_json(ROOT / record["config_path"]) == record["config"], "Saved and source configurations differ")

@@ -27,28 +27,34 @@ FORMAL_MANIFEST_SHA256 = "0c465b0e11b76c417aa731da2863ad5739a24629e7246d9663559c
 
 
 def read(path):
-    """Read a repository JSON document, accepting a UTF-8 BOM."""
+    """Return the JSON value at path, accepting a UTF-8 BOM. File and parsing errors propagate."""
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def digest(path):
-    """Identify the exact source or evidence bytes."""
+    """Return a file's SHA-256 hex digest for the run record. An unreadable path raises OSError."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def save(path, value):
-    """Replace only this new run's mutable progress document atomically."""
+    """Serialize value to a sibling temporary file, then atomically replace path.
+    Return None. Serialization or file errors propagate to the caller.
+    """
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     os.replace(temporary, path)
 
 
 def relative(path):
+    """Return path relative to the repository root with forward slashes. An outside path raises ValueError."""
     return path.relative_to(ROOT).as_posix()
 
 
 def fresh_destination(value):
-    """Keep outputs in a new results/local-* directory; never reuse evidence."""
+    """Return a resolved, unused output path under results with a local- basename.
+    Resolve relative input against the repository root. Reject an outside or
+    misnamed path with ValueError or an existing destination with FileExistsError.
+    """
     path = Path(value)
     path = (path if path.is_absolute() else ROOT / path).resolve()
     if not path.is_relative_to(ROOT / "results") or not path.name.startswith("local-"):
@@ -59,17 +65,19 @@ def fresh_destination(value):
 
 
 def phase(entry, arguments, seconds, output, case_id, stage):
-    """Execute an existing CLI in-process and enforce a bounded phase lifetime.
+    """Run one optimizer or saved-result check CLI and return its wall-time receipt.
 
-    The watchdog writes a separate failure marker before terminating the process.
-    A hard timeout cannot promise complete child/process accounting; an external
-    supervisor is needed for that evidence. Normal Git metadata calls are awaited
-    by the preserved runner. No historical controller is a public dependency.
+    Use entry and arguments in this interpreter. Label the phase with case_id
+    and stage. A normal return includes the entry, arguments, elapsed seconds
+    and deadline. An entry failure propagates after restoring sys.argv. At the
+    deadline the watchdog attempts to save timeout.json in output and exits the
+    process with status 124, leaving the partially completed run for inspection.
     """
     start = time.perf_counter()
     marker = output / "timeout.json"
 
     def expire():
+        """Record the overdue case, stage and deadline in timeout.json, then exit 124 even if saving fails."""
         try:
             save(marker, {"status": "incomplete", "case_id": case_id, "phase": stage,
                           "limit_seconds": seconds, "exit_code": 124,
@@ -93,7 +101,17 @@ def phase(entry, arguments, seconds, output, case_id, stage):
 
 
 def reproduce(output):
-    """Validate frozen inputs, then run and check every condition exactly once."""
+    """Solve and check 30 fresh optimized placements from the frozen T2 configurations.
+
+    Verify the input fingerprints, condition order and disabled tiny-example
+    searches before creating output. For each condition, run the optimizer,
+    check its saved placement against the same-level teacher baseline, and
+    compare the optimized cost with the frozen T2 result. Write per-case runs,
+    check files and reproduction.json. Return the completed progress mapping.
+    Invalid inputs or an existing destination fail before the first solve.
+    During the loop, record an ordinary failure and re-raise it. A watchdog
+    timeout exits with code 124 and leaves partial progress.
+    """
     if digest(FORMAL / "artifacts.sha256.json") != FORMAL_MANIFEST_SHA256:
         raise ValueError("Formal evidence manifest differs")
     frozen = read(FORMAL / "inputs.sha256.json")
@@ -167,6 +185,13 @@ def reproduce(output):
 
 
 def main():
+    """Read the required --output argument at the repository root and run all 30 conditions.
+
+    Pass a fresh results/local-* path to reproduce, which writes per-case
+    optimizer and check files plus reproduction.json. Return None on success.
+    Bad arguments, a wrong working directory, a reused path or a failed run
+    give the CLI a nonzero exit.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, help="New results/local-* directory")
     arguments = parser.parse_args()

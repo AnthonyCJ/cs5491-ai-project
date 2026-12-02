@@ -36,17 +36,20 @@ INSERTED = {"Bootstrap1", "Bootstrap2", "Modswitch"}
 
 
 def require(condition, message):
-    """Raise on a rule violation, including when Python assertions are disabled."""
+    """Return normally for a true graph invariant. Raise ValueError with the supplied
+    diagnostic when it fails, including in optimized Python.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def audit_baseline(empty_nodes, empty_edges, nodes, edges, l_init, l_max=14):
-    """Check graph preservation, chains, levels, charging and exact-decimal cost.
-
-    The graph must be the supplied block plus legal inserted operations. Shared
-    prefixes use a single node. Structural checks are independent of the
-    reference scorer. The S2 optimiser will need its own model validation too.
+    """Audit a placed graph against the original instructor nodes and ciphertext edges. Accept
+    either the instructor baseline or a reconstructed optimizer placement at input level
+    0–14 and maximum level 14. Follow each original edge through allowed insertions and
+    charge a shared node once. Return per-node and total decimal model costs in ms, edge
+    levels, insertion chains, counts, depth, budget and utilisation. Invalid structure,
+    sharing, operators, levels or a zero budget fail the audit.
     """
     require(type(l_init) is int and 0 <= l_init <= 14, "Invalid input level")
     require(l_max == 14, "S1 requires L_max = 14")

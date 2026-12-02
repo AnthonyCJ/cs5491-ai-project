@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_reference():
-    """Reject a changed handout before executing it as a Python module."""
+    """Read vendor/dag_builder.py, verify its SHA-256 against the calibrated instructor
+    handout, then return the imported module for graph generation and scoring. A changed
+    file raises ValueError before import. Read or import errors propagate.
+    """
     path = ROOT / "vendor" / "dag_builder.py"
     if hashlib.sha256(path.read_bytes()).hexdigest() != REFERENCE_SHA256:
         raise ValueError("Course handout checksum differs from the calibrated version")

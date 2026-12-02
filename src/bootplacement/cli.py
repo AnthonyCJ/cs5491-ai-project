@@ -20,17 +20,24 @@ CONFIG = ROOT / "configs" / "s1-baselines.json"
 
 
 def digest(path):
-    """Return a SHA-256 digest of the file bytes."""
+    """Return the SHA-256 hex digest of path's exact bytes. An unreadable input raises
+    OSError.
+    """
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def write_json(path, value):
-    """Write portable UTF-8 JSON with stable formatting."""
+    """Write value to path as indented UTF-8 JSON and return None. File, serialization and
+    non-finite-number errors propagate.
+    """
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def source_version():
-    """Identify executable sources, checks, configuration and dependency pins."""
+    """Hash the active baseline code, configuration, teacher module, tests and pins. Return
+    the aggregate fingerprint and per-file SHA-256 map for a freshly computed baseline.
+    Missing inputs stop the run.
+    """
     files = [ROOT / "run_baselines.py", ROOT / "requirements.txt", CONFIG, ROOT / "vendor" / "dag_builder.py"]
     files += sorted((ROOT / "src").rglob("*.py")) + sorted((ROOT / "tests").glob("*.py"))
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
@@ -39,12 +46,18 @@ def source_version():
 
 
 def display_ms(value):
-    """Use explicit decimal rounding at the precision shown in the handout."""
+    """Return a model latency as a string rounded half up to 0.01 ms for comparison with the
+    handout. Invalid decimal input cannot be displayed.
+    """
     return str(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def calibration_checks(block, level, audit, reference, reference_depth, reference_budget, tolerance):
-    """Compare independent rules, reference metrics and published PDF anchors."""
+    """Compare one freshly scored instructor placement with its independent audit at the same
+    block and level. Check the unrounded error in ms, displayed PDF anchors, levels,
+    counts, depth and budget. Return the calibration measurements and flags. Any
+    disagreement beyond the supplied tolerance or the printed anchors raises ValueError.
+    """
     exact = Decimal(audit["latency_decimal_ms"])
     error = abs(Decimal(str(reference["latency"])) - exact)
     require(error <= Decimal(str(tolerance)), "Reference/decimal latency mismatch")
@@ -67,7 +80,10 @@ def calibration_checks(block, level, audit, reference, reference_depth, referenc
 
 
 def render_report(rows, metadata):
-    """Build an English report from the actual case records."""
+    """Return English Markdown for the fresh instructor baselines in rows and their run
+    metadata. Display the rounded model costs in ms and their counts and levels. Missing
+    required row or metadata fields raise KeyError.
+    """
     lines = ["# S1 teacher-baseline calibration", "", f"Run: `{metadata['run_id']}`. Experiment: `S1-BL-001`.", "",
              f"Source fingerprint: `{metadata['source_version']['sha256']}`.", "",
              "These are executed scores of the fixed teacher placements, not optimisation results.",
@@ -92,7 +108,12 @@ def render_report(rows, metadata):
 
 
 def run(output):
-    """Execute exactly 30 fixed placements and retain all raw and audit evidence."""
+    """Generate the 30 instructor baseline placements in a new output directory from the
+    pinned configuration. Audit and teacher-score each placement, then write cases,
+    summary.csv, calibration.json, run.json, a Markdown report and an artifact manifest.
+    Verify the saved package and return 0. Refuse an existing directory, an unexpected
+    condition grid or a failed graph, score or calibration check.
+    """
     import psutil
 
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -183,7 +204,11 @@ def run(output):
 
 
 def verify(output):
-    """Read saved evidence without re-running the teacher scorer."""
+    """Check a baseline run directory against its artifact manifest and the active source
+    fingerprint. Compare every saved case with the 30 summary and calibration rows. Return
+    0 on agreement. Missing, duplicate, changed or uncalibrated cases fail verification.
+    The checker reads saved baseline evidence without starting a new solve or score.
+    """
     manifest = json.loads((output / "artifacts.sha256.json").read_text(encoding="utf-8"))
     actual_files = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file() and p.name != "artifacts.sha256.json"}
     require(actual_files == set(manifest), "Result file list differs from manifest")
@@ -209,7 +234,10 @@ def verify(output):
 
 
 def main():
-    """Parse run/verify commands and keep outputs inside this repository's results."""
+    """Parse run or verify and an output path under the repository's results directory.
+    Dispatch baseline generation or saved-package verification, returning 0 on success. Bad
+    arguments, an outside destination or a failed calibration produce a nonzero CLI exit.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("run", "verify"))
     parser.add_argument("--output", type=Path, default=Path("results/local-reproduction"))

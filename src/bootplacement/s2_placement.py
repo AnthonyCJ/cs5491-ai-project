@@ -7,7 +7,11 @@ from .audit import INSERTED, RULES, require
 
 
 def check_original(nodes, edges):
-    """Validate a fixed single-input block before constructing a search model."""
+    """Check the original instructor nodes and directed edges before optimization or
+    reconstruction. Return topological order, predecessor and successor lists with
+    ciphertext counts. Reject cycles, duplicate endpoints, unsupported operators or depth,
+    multiple sources and inconsistent outgoing tensor sizes.
+    """
     by_name = {n[0]: n for n in nodes}
     require(len(by_name) == len(nodes) and bool(nodes), "Duplicate or empty original graph")
     pred, succ = defaultdict(list), defaultdict(list)
@@ -33,11 +37,11 @@ def check_original(nodes, edges):
 
 
 def reconstruct(nodes, edges, decisions, original_output_levels):
-    """Build one real node per shared prefix, preserving all original operators.
-
-    Each edge chooses refresh mode 0/1/2 and a delivered level. A strict drop
-    from that mode's available level becomes a Modswitch. Equal levels need
-    no Modswitch. Thus the representation covers exactly the six legal chains.
+    """Build an optimized DAG from original nodes and edges, per-edge refresh decisions and
+    original producer output levels. Return placed nodes and ciphertext edges. Share each
+    refresh by producer and type, sharing a following Modswitch only for equal delivered
+    levels. Equal levels need no drop. Reject incomplete coverage, illegal levels or B2
+    counts, changed ciphertexts and conflicting shared edges.
     """
     check_original(nodes, edges)
     original = {n[0] for n in nodes}
@@ -50,10 +54,16 @@ def reconstruct(nodes, edges, decisions, original_output_levels):
     placed_edges = {}
 
     def connect(u, v, ct):
+        """Record the placed edge from u to v with ct ciphertexts. Reusing an edge requires
+        the same tensor size. A conflict raises ValueError; success mutates the edge map.
+        """
         require((u, v) not in placed_edges or placed_edges[u, v] == ct, "Conflicting shared tensor")
         placed_edges[u, v] = ct
 
     def insert(key, name, op, depth, description):
+        """Return the shared node ID for a refresh or drop key, appending its named operation
+        once. Reject a generated name that collides with an original node.
+        """
         require(name not in original, "Inserted name conflicts with original node")
         if key not in inserted:
             inserted[key] = name

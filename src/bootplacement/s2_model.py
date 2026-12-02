@@ -21,7 +21,9 @@ METHOD = "shared-refresh-cp-sat-v1"
 
 
 def scaled(value):
-    """Convert a decimal latency to an exact integer, rejecting precision loss."""
+    """Return the exact integer objective coefficient for a cost in model ms at 10,000 units
+    per ms. Reject precision that cannot be represented at this scale.
+    """
     value = Decimal(str(value)) * SCALE
     require(value == value.to_integral_value(), "Latency exceeds supported precision")
     return int(value)
@@ -29,7 +31,10 @@ def scaled(value):
 
 @dataclass
 class Formulation:
-    """Variables retained for extraction and independent reconstruction."""
+    """CP-SAT model and variable maps for the original graph, its per-edge deliveries and paid
+    refresh activations. solve_placement reads these maps to recover node levels and edge
+    decisions after search.
+    """
     model: object
     input_levels: dict
     output_levels: dict
@@ -41,10 +46,11 @@ class Formulation:
 
 
 def formulate(nodes, edges, l_init, baseline=None):
-    """Construct the complete finite-domain model for a fixed original block.
-
-    baseline, when present, is an independently checked feasible placement. It
-    supplies a non-worsening upper bound and hints, never a fabricated result.
+    """Construct the CP-SAT model for an original block's nodes, ciphertext edges and input
+    level 0–14. An optional audited instructor baseline supplies hints and a feasible cost
+    ceiling. Each producer and refresh type pays once across its successors. Return a
+    Formulation with level, delivery and cost variables. Invalid graphs, level domains,
+    coefficients, objective range or an invalid solver model stop construction.
     """
     require(type(l_init) is int and 0 <= l_init <= 14, "Invalid input level")
     order, pred, succ = check_original(nodes, edges)
@@ -120,7 +126,12 @@ def formulate(nodes, edges, l_init, baseline=None):
 
 def solve_placement(nodes, edges, l_init, *, time_limit_seconds=60.0, workers=1,
                     seed=5491, baseline=None):
-    """Run a bounded CPU search and return truthful status, bounds and decisions."""
+    """Search for a fresh optimized placement for the supplied original graph and input level,
+    optionally using an audited baseline hint. Return the solver status, bounds and wall
+    seconds. A feasible solution also carries edge decisions and exact scaled and model-ms
+    costs. Invalid graph or search parameters raise an error. A solver result without a
+    feasible assignment returns has_solution=False and has no placement to score.
+    """
     require(math.isfinite(time_limit_seconds) and time_limit_seconds > 0, "Invalid search time limit")
     require(type(workers) is int and workers > 0, "Invalid worker count")
     require(type(seed) is int and seed >= 0, "Invalid random seed")

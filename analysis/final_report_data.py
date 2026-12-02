@@ -416,6 +416,16 @@ def generate(audit, out):
         [f"{m}-L{i:02}" for m in ("mlp", "attention") for i in range(15)],
         "report-data/full ordered grid",
     )
+    # A correct outer case label alone cannot establish the row or either source.
+    _, frozen_rows, _, checks, sources, *_ = t3.load_inputs()
+    for cid, row, source in zip(conditions, frozen_rows, sources, strict=True):
+        condition = conditions[cid]
+        match(condition["row"], row, f"report-data/{cid}/row")
+        baseline = {"path": f"results/S1-BL-001/cases/{cid}.json",
+                    "sha256": checks[cid]["baseline_case_sha256"]}
+        optimized = {"path": source["case"], "sha256": source["case_sha256"]}
+        for side, expected in (("baseline", baseline), ("optimized", optimized)):
+            match(condition["inputs"]["frozen_" + side], expected, f"report-data/{cid}/frozen_{side}")
     tables, figures = out / "tables", out / "figures"
     tables.mkdir()
     figures.mkdir()

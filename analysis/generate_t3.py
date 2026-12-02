@@ -33,23 +33,32 @@ plt = None
 
 
 def require(condition, message):
+    """Return normally if the input check passes. Otherwise raise ValueError with its diagnostic."""
     if not condition:
         raise ValueError(message)
 
 
 def read(path):
+    """Return the JSON value at path. Accept a UTF-8 BOM and propagate file or parsing errors."""
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def digest(path):
+    """Return the SHA-256 hex digest of the file bytes at path. An unreadable path raises OSError."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def write_json(path, data):
+    """Write data as indented UTF-8 JSON with a trailing newline at path.
+    Return None. Unserializable values, non-finite floats or a write error abort the export.
+    """
     path.write_text(json.dumps(data, indent=2, ensure_ascii=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def write_csv(path, rows):
+    """Write nonempty mapping rows to path using the first row's keys as CSV columns.
+    Return None. Empty input, an unexpected column or a file error aborts the write.
+    """
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -57,17 +66,29 @@ def write_csv(path, rows):
 
 
 def dec(value):
+    """Return a Decimal from the text of a saved numeric field. Invalid numeric text raises InvalidOperation."""
     return Decimal(str(value))
 
 
 def checked_path(base, relative):
+    """Resolve a manifest-relative path under the resolved base and return it.
+    A path outside base raises ValueError. The caller opens and hashes the file.
+    """
     path = (base / relative).resolve()
     require(path.is_relative_to(base), f"Source path escaped base: {relative}")
     return path
 
 
 def load_inputs():
-    """Reconcile saved identifiers, exact costs, CSV fields and fingerprints."""
+    """Read the frozen T2 experiment and assemble the inputs for all seven figures.
+
+    Pair the teacher baseline in each saved check with the optimized case and
+    its audit at the same block and input level. Return the summary, comparison
+    rows, optimized cases and paired checks keyed by case ID, source records,
+    original resource rows, and the two counts of files checked. Fail on an
+    unreadable input, a hash or CSV mismatch, missing conditions, or an
+    inconsistent cost, level, count, bound or audit.
+    """
     require(digest(SOURCE / "artifacts.sha256.json") == EXPECTED_SOURCE_MANIFEST, "Unexpected formal evidence manifest")
     manifest = read(SOURCE / "artifacts.sha256.json")["files"]
     for relative, expected in manifest.items():
@@ -143,7 +164,10 @@ def load_inputs():
 
 
 def save_both(fig, stem):
-    """Export vector text and a raster from one matplotlib figure."""
+    """Write fig to stem.svg and stem.png and close it after both saves.
+    The caller supplies a writable parent directory. Rendering or file errors
+    propagate and may leave a partial pair. The function returns None.
+    """
     fig.savefig(stem.with_suffix(".svg"), facecolor="white", bbox_inches="tight",
                 metadata={"Date": None, "Creator": "Formal result analysis generator"})
     fig.savefig(stem.with_suffix(".png"), facecolor="white", bbox_inches="tight", dpi=140,
@@ -152,10 +176,12 @@ def save_both(fig, stem):
 
 
 def draw_curve(rows, module, stem):
-    """Plot the 15 ordered levels of one block and save SVG, PNG and exact point data.
+    """Plot both frozen placements for one module using the comparison rows.
 
-    The upper series use instructor-model milliseconds. The lower series uses the
-    same-level baseline as its denominator. Missing or reordered levels fail here.
+    Use instructor-model milliseconds for both cost series and the same-level
+    baseline as the denominator for the percentage series. Write an SVG, a PNG
+    and the exact ordered rows in stem.data.json. Missing or reordered levels
+    0 through 14 raise ValueError. Missing fields or export errors propagate.
     """
     from matplotlib.ticker import StrMethodFormatter
     subset = [r for r in rows if r["module"] == module]
@@ -195,6 +221,14 @@ def draw_curve(rows, module, stem):
 
 
 def draw_costs(rows, stem):
+    """Draw a four-component cost comparison for each case in SELECTED.
+
+    Read both the teacher baseline and the saved CP-SAT columns of the matching
+    rows (MLP L13/L14 and Attention L5/L6). Each bar uses model milliseconds.
+    Write stem.svg, stem.png and stem.data.json with the four selected rows in
+    panel order. A missing case raises StopIteration. Missing or nonnumeric
+    cost fields and rendering or write errors propagate.
+    """
     from matplotlib.patches import Patch
     colors = [BLUE, AMBER, PURPLE, "#87959e"]
     labels = ["Ordinary operations", "Bootstrap1", "Bootstrap2", "Modswitch (zero cost here)"]
@@ -228,10 +262,13 @@ def draw_costs(rows, stem):
 
 
 def draw_placement(case, stem):
-    """Draw all saved nodes/edges, retaining SVG IDs for separate checks.
+    """Render the saved optimized placement in case to an SVG, a PNG and stem.data.json.
 
-    Layering and residual lanes adapt the repository's S3 renderer.
-    No numeric-model module is imported; graph data are read, not rebuilt.
+    Read validated nodes, edges and their audit from this one case. Label edges
+    with the producer's delivery level and ciphertext count. Store the drawn
+    labels and identifiers alongside the source graph and metrics. The T3
+    caller supplies four optimized cases. A cyclic graph, missing audit level
+    or an export error stops the drawing. The layered layout adapts the S3 renderer.
     """
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
     from matplotlib.path import Path as MplPath
@@ -342,6 +379,16 @@ def draw_placement(case, stem):
 
 
 def make_tables(output, rows, cases, checks, summary, resource_rows):
+    """Write the T3 comparisons, resource observations and four case explanations.
+
+    Use the paired baseline and optimized rows from load_inputs for the CSV,
+    JSON and Markdown comparisons. For each selected case, compare its saved
+    optimized node audit with the teacher baseline audit in checks. For the
+    resource tables, copy resource_rows and the original scope in summary.
+    Write cases.md, case-explanations.json and analysis-summary.json alongside
+    the tables in the existing output directory. Return None. A missing selected
+    case, absent audit field or failed write interrupts the export.
+    """
     write_csv(output / "comparison.csv", rows)
     write_json(output / "comparison.json", {"source": SOURCE_ID, "decimal_encoding": "Exact decimal quantities are strings; units appear in field names.", "rows": rows})
     write_csv(output / "resource-observations.csv", resource_rows)
@@ -425,6 +472,15 @@ def make_tables(output, rows, cases, checks, summary, resource_rows):
 
 
 def generate(output):
+    """Build the T3 tables and seven figure sets in a fresh, resolved output directory.
+
+    Load both sides of all 30 frozen T2 comparisons. Draw two cost curves, one
+    component comparison and four optimized placement diagrams. Write tables,
+    SVG/PNG figures with JSON data, provenance identifying this generator, and
+    a file-hash manifest. Print a summary and return None. Reject an existing
+    destination or one inside the source experiment. Input validation or
+    rendering and write errors propagate and may leave an incomplete directory.
+    """
     global plt
     require(not output.exists(), "Refusing to overwrite an existing output directory")
     require(not output.is_relative_to(SOURCE), "Output cannot be inside the source experiment")

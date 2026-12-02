@@ -16,6 +16,7 @@ import time
 import psutil
 
 from .audit import audit_baseline, require
+from .frozen_inputs import historical_input
 from .reference import load_reference
 from .s2_model import METHOD, solve_placement
 from .s2_oracle import enumerate_tiny, tiny_examples
@@ -26,43 +27,55 @@ BASELINES = ROOT / "results" / "S1-BL-001"
 
 
 def read_json(path):
-    """Read UTF-8 JSON consistently across Windows and POSIX."""
+    """Read path as UTF-8 JSON and return its decoded value. File or JSON errors propagate."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def write_json(path, value):
-    """Write a stable, readable JSON record with explicit Unicode handling."""
+    """Write value as readable UTF-8 JSON at path with LF line endings. Serialization or write
+    errors propagate.
+    """
     Path(path).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def digest(path):
-    """Hash file bytes, including their original line endings."""
+    """Return the SHA-256 hex digest of the bytes at path. An unreadable file raises OSError."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def verify_baseline_files():
-    """Check preserved S1 source/results without rerunning its experiment."""
+    """Read the frozen S1 baseline source and artifact manifests. Verify historical source
+    bytes and saved output files, then return the recorded source fingerprint. A missing or
+    changed file fails the check.
+    """
     record = read_json(BASELINES / "run.json")
     for name, expected in record["source_version"]["files"].items():
-        require(digest(ROOT / name) == expected, f"Preserved S1 source changed: {name}")
+        require(digest(historical_input(ROOT, name)) == expected, f"Preserved S1 source changed: {name}")
     for name, expected in read_json(BASELINES / "artifacts.sha256.json").items():
         require(digest(BASELINES / name) == expected, f"Preserved S1 result changed: {name}")
     return record["source_version"]["sha256"]
 
 
 def source_version(config_path):
-    """Record exact executable, test and configuration bytes for this S2 run."""
+    """Return the aggregate and per-file hashes of the active optimizer sources, dependencies,
+    tests and the supplied configuration. Fresh runs record these hashes. Missing files
+    stop fingerprinting.
+    """
     names = set(read_json(BASELINES / "run.json")["source_version"]["files"])
     names.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "src/bootplacement").glob("s2_*.py")
                  if p.name != "s2_figures.py")
     names.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glob("test_*.py"))
-    names.update({"run_optimizer.py", "requirements-s2.txt", config_path.relative_to(ROOT).as_posix()})
+    names.update({"run_optimizer.py", "requirements-s2.txt", "src/bootplacement/frozen_inputs.py",
+                  config_path.relative_to(ROOT).as_posix()})
     hashes = {name: digest(ROOT / name) for name in sorted(names)}
     return {"sha256": hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(), "files": hashes}
 
 
 def git_state():
-    """Read Git without changing index, trust configuration or global settings."""
+    """Return the local HEAD and tracked/untracked status for recording a fresh run. When Git
+    metadata is unavailable, return null fields and identify execution by its separate
+    source manifest.
+    """
     command = ["git", "--no-optional-locks", "-c", f"safe.directory={ROOT.as_posix()}", "-C", str(ROOT)]
     try:
         head = subprocess.check_output(command + ["rev-parse", "HEAD"], stderr=subprocess.DEVNULL, text=True).strip()
@@ -75,9 +88,14 @@ def git_state():
 
 
 class ResourceSample:
-    """Measure current-process CPU and RSS during one model/search/audit interval."""
+    """Sample current-process CPU, wall seconds and RSS bytes inside the optimization and
+    audit interval. The fresh optimizer writes the record after leaving the context.
+    """
 
     def __enter__(self):
+        """Capture start CPU, wall time and RSS, start a sampling thread and return this
+        context. Process-access or thread errors propagate.
+        """
         self.process = psutil.Process()
         self.start_cpu = sum(self.process.cpu_times()[:2])
         self.start_wall = time.perf_counter()
@@ -85,6 +103,9 @@ class ResourceSample:
         self.stop = threading.Event()
 
         def sample():
+            """Update this process's maximum observed RSS in bytes until the stop event.
+            Memory reads run on the sampler thread.
+            """
             while not self.stop.wait(0.02):
                 self.peak = max(self.peak, self.process.memory_info().rss)
 
@@ -93,6 +114,10 @@ class ResourceSample:
         return self
 
     def __exit__(self, *exc):
+        """Stop and join the sampler and store final wall seconds, CPU seconds and peak
+        sampled RSS. Process-query errors propagate. An exception from the measured
+        operation is not suppressed.
+        """
         self.stop.set()
         self.thread.join()
         memory = self.process.memory_info()
@@ -106,13 +131,18 @@ class ResourceSample:
 
 
 def original_graph(reference, module):
-    """Load only the separate required blocks, never the optional combined graph."""
+    """Return the original nodes and ciphertext edges for mlp or attention from the verified
+    instructor module. Unknown block names raise ValueError.
+    """
     require(module in ("mlp", "attention"), "Unknown module")
     return reference.get_mlp_empty() if module == "mlp" else reference.get_attn_empty()
 
 
 def baseline_for(nodes, edges, module, level):
-    """Recheck a saved baseline to provide a trustworthy hint and upper bound."""
+    """Re-audit the frozen S1 baseline for module and level against the original graph. Return
+    its exact model-ms cost, audited levels and node operators for solver hints and the
+    cost ceiling. Fail if its identity, placement or stored cost disagrees.
+    """
     case = read_json(BASELINES / "cases" / f"{module}-L{level:02}.json")
     require(case["module"] == module and case["l_init"] == level, "Baseline instance mismatch")
     audit = audit_baseline(nodes, edges, case["nodes"], case["edges"], level)
@@ -138,7 +168,10 @@ def run_examples(reference):
 
 
 def report(metadata, rows):
-    """Write an English result report derived directly from saved numerical rows."""
+    """Return English Markdown for fresh optimizer rows and their metadata, including model-ms
+    objectives, solver status and search seconds. The run writer saves this text. Required
+    run and row fields must exist.
+    """
     lines = [f"# {metadata['run_id']}: S2 optimisation evidence", "",
              f"Method: `{METHOD}`. Scope: {metadata['config']['run_class']}.", "",
              "These are actual CPU optimisation runs scored with fitted inference costs. No encrypted inference was executed.",
@@ -161,7 +194,12 @@ def report(metadata, rows):
 
 
 def run(config_path, output):
-    """Execute only configured instances and refuse to overwrite an existing run."""
+    """Read the supplied S2 configuration and frozen baseline, then build and solve the
+    requested conditions and validate fresh optimized placements. Save cases, run.json,
+    summary.csv, a report and file hashes to a new output directory. Return the run
+    metadata. Invalid configuration, changed frozen inputs, dependency mismatch, existing
+    output or failed checks stop the run.
+    """
     config = read_json(config_path)
     require(config["stage"] == "S2" and config["l_max"] == 14, "Expected S2 configuration with L_max=14")
     instances = [(module, level) for module, levels in config["instances"].items() for level in levels]
@@ -241,7 +279,12 @@ def run(config_path, output):
 
 
 def verify(output, check_source=True):
-    """Recheck saved placements and scores without running optimisation search."""
+    """Read a saved optimizer run at output. Verify the file manifest and, when check_source
+    is true, recorded source bytes. Reconstruct feasible optimized placements,
+    independently audit and teacher-score them, and compare the same-level frozen baseline,
+    summary and bounds. Return run metadata. Missing, changed or inconsistent records fail
+    verification. This path performs no optimization.
+    """
     manifest = read_json(output / "artifacts.sha256.json")
     actual = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file() and p.name != "artifacts.sha256.json"}
     require(actual == set(manifest), "Result file coverage differs from manifest")
@@ -251,8 +294,11 @@ def verify(output, check_source=True):
     require(hashlib.sha256(json.dumps(record["source_version"]["files"], sort_keys=True).encode()).hexdigest()
             == record["source_version"]["sha256"], "Source manifest fingerprint mismatch")
     if check_source:
+        frozen_run = (output.resolve() == ROOT / "results/S2-OPT-001"
+                      or output.resolve().is_relative_to(ROOT / "results/T2-FORMAL-20261004-004/runs"))
         for name, expected in record["source_version"]["files"].items():
-            require(digest(ROOT / name) == expected, f"Run source version differs: {name}")
+            path = historical_input(ROOT, name) if frozen_run else ROOT / name
+            require(digest(path) == expected, f"Run source version differs: {name}")
     require(record["status"] in ("passed", "gaps"), "Incomplete or failed run")
     verify_baseline_files()
     reference = load_reference()
@@ -310,12 +356,18 @@ def verify(output, check_source=True):
 
 
 def read_json_value(value):
-    """Normalize tuples as they appear after JSON serialization."""
+    """Return value after a JSON round trip so tuples match saved lists. Objects that cannot
+    be serialized raise a serialization error.
+    """
     return json.loads(json.dumps(value))
 
 
 def main():
-    """Dispatch explicit run/verify/plot commands; no work occurs on import."""
+    """Parse a run, verify or plot request for a repository results directory. The grading
+    driver uses run with a frozen condition configuration and a fresh output path. Dispatch
+    to the selected operation and return None. Invalid paths, bad arguments or a failed
+    check propagate to the CLI.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     run_parser = sub.add_parser("run", help="Run the explicitly configured instances into a new directory")
