@@ -188,5 +188,76 @@
     "imports_and_verification": "Separate fresh Python process; perf_counter around import of scripts.final_results, then around preflight(). Excludes interpreter startup, JSON printing and other README blocks.",
     "solver_sum": "Sum of 30 per-solver wall times in seconds. Subset of the complete solve block.",
     "other_blocks": "Wall time of the corresponding README block. The solve block includes input checks, rebuilding, scoring and disk writes."
+  },
+  "r3_code": {
+    "commit": "9ed65be92efa66fd3ccb6513eeccbff69a6abdaa",
+    "tree": "41b6ccdcbc4c5f5297fa42dd90aad1fb10f2463e",
+    "timings": {
+      "install": {
+        "measurement": "install",
+        "seconds_unrounded": "29.347361200023443",
+        "seconds_as_displayed": "29.347",
+        "receipt_sha256": "91def172f43c8e30a490afda4cf4c2a8be42814e739c2b6b69db931a2cceeffe",
+        "source_field": "elapsed_seconds"
+      },
+      "preflight": {
+        "measurement": "preflight",
+        "seconds_unrounded": "4.512403700035065",
+        "seconds_as_displayed": "4.512",
+        "receipt_sha256": "e1acff36117a79e705e15c00b4a8b96b1762abe389c5bdfa00a19253f315c8f3",
+        "source_field": "elapsed_seconds"
+      },
+      "imports": {
+        "measurement": "imports",
+        "seconds_unrounded": "0.7885398000944406",
+        "seconds_as_displayed": "0.789",
+        "receipt_sha256": "76fbae51d4ca74a06f2839c2c0e44a55c91d7fa3a3d3ae3b28dd85de4e42e270",
+        "source_field": "import_seconds"
+      },
+      "verification": {
+        "measurement": "verification",
+        "seconds_unrounded": "0.23882159986533225",
+        "seconds_as_displayed": "0.239",
+        "receipt_sha256": "76fbae51d4ca74a06f2839c2c0e44a55c91d7fa3a3d3ae3b28dd85de4e42e270",
+        "source_field": "verification_seconds"
+      },
+      "baseline": {
+        "measurement": "baseline",
+        "seconds_unrounded": "3.2553973998874426",
+        "seconds_as_displayed": "3.255",
+        "receipt_sha256": "23445849645b841b3bc94c919d0fbab82d2a224ced5bb99fd2a6bb988d3fe382",
+        "source_field": "elapsed_seconds"
+      },
+      "solver_sum": {
+        "measurement": "solver_sum",
+        "seconds_unrounded": "13.838890000246465201",
+        "seconds_as_displayed": "13.8388900",
+        "receipt_sha256": "d50e01ebc890e263a988389bb9a859268fba4ce9e7e7e47a02b6147cdab6853c",
+        "source_field": "RESOURCES.fresh.solver_wall_seconds_sum"
+      },
+      "solve": {
+        "measurement": "solve",
+        "seconds_unrounded": "28.400027700001374",
+        "seconds_as_displayed": "28.400",
+        "receipt_sha256": "c12ea84579cca3889038ab72c8330aa4698074a42359a12d73810257e2cd6246",
+        "source_field": "elapsed_seconds"
+      },
+      "audit": {
+        "measurement": "audit",
+        "seconds_unrounded": "2.2427668999880552",
+        "seconds_as_displayed": "2.243",
+        "receipt_sha256": "5cbfe4c5121bf9e0e1d8fe697536910260c8aa2782063fc8a9fa8de1aaf8d0ca",
+        "source_field": "elapsed_seconds"
+      },
+      "report": {
+        "measurement": "report",
+        "seconds_unrounded": "3.0707988999783993",
+        "seconds_as_displayed": "3.071",
+        "receipt_sha256": "eccaced3474c9b8735a7bf22cb69310d7ee32a6910c16e098b319869c0e711bb",
+        "source_field": "elapsed_seconds"
+      }
+    },
+    "acquisition": "A separate empty checkout and virtual environment. The 19 locked wheels were copied from the verified R2 download. No network transfer timed here.",
+    "clock_scope": "Complete blocks include a fresh PowerShell process and invoked programs. The import probe and solver sum are inner intervals."
   }
 }

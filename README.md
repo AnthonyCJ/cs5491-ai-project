@@ -163,24 +163,26 @@ The MLP baseline is `28129.6897 + 0.16 × input level` ms. The Attention baselin
 
 ### Measured reproduction times
 
-Both measured revisions ran on the same Windows 11 x64 host (build 26300, Intel Family 6 Model 183), in separate CPython 3.13.9 environments with PowerShell 7.6.9 and OR-Tools 9.15.6755. Each solve used one CPU worker, seed 5491 and a 60 s limit. **First candidate** identifies `fe37c9bf76b28c7762abbfe9908abcfb686708f9`. **Revised code** identifies `f5b23ca28320184f74de267d86a4e1644cb5142c`, the measured parent of the grading commit. The grading commit adds this guide and its timing data to the same code, inputs and dependency lock.
+All three measurements below used separate CPython 3.13.9 environments on the same Windows 11 x64 host (build 26300, Intel Family 6 Model 183), PowerShell 7.6.9 and OR-Tools 9.15.6755. Each solve used one CPU worker, seed 5491 and a 60 s limit.
 
-| Timed work | First candidate (s) | Revised code (s) |
-|---|---:|---:|
-| Download 19 wheels from PyPI and verify their hashes | 23.841 | Used the verified wheels on disk |
-| Install into a new venv from those wheels and run `pip check` | 26.614 | 28.813 |
-| Complete preflight command, including startup, imports, verification and receipt | 4.113 | 4.135 |
-| Import the grading entry point in a separate, fresh process | 0.805 | 0.779 |
-| Verify versions, teacher input and frozen files after those imports | 0.263 | 0.247 |
-| Generate and verify all 30 instructor baselines | 2.885 | 2.838 |
-| Sum of the 30 solver calls only | 11.1073369 | 12.3035550 |
-| Complete formal driver, including solving, checking, scoring and writes | 22.201 | 22.853 |
-| Audit both sides for all 30 block-and-level conditions | 1.810 | 1.865 |
-| Generate report data and run the named Table 3 check | 2.527 | 2.497 |
+The **first candidate** was `fe37c9bf76b28c7762abbfe9908abcfb686708f9`. **R2 code** was `f5b23ca28320184f74de267d86a4e1644cb5142c`. **R3 code** was `9ed65be92efa66fd3ccb6513eeccbff69a6abdaa`. The R3 grading commit adds the updated README and timing record to that measured code. Its own run is available below.
 
-The import and verification rows come from the separate probe in §2. The solver sum is included in the complete driver time. The [timing record](docs/grading-timings.json) gives the unrounded values, versions, receipt fingerprints and timing boundaries. For a new run, consult `results/local-final-report/observations.json` for solver time and sampled memory. Each generation command also writes a `receipt.json` with its command-body time.
+| Timed work | First candidate (s) | R2 code (s) | R3 code (s) |
+|---|---:|---:|---:|
+| Download 19 wheels from PyPI and verify their hashes | 23.841 | Used the verified wheels on disk | Used the verified wheels on disk |
+| Install into a new venv from those wheels and run `pip check` | 26.614 | 28.813 | 29.347 |
+| Complete preflight command, including startup, imports, verification and receipt | 4.113 | 4.135 | 4.512 |
+| Import the grading entry point in a separate, fresh process | 0.805 | 0.779 | 0.789 |
+| Verify versions, teacher input and frozen files after those imports | 0.263 | 0.247 | 0.239 |
+| Generate and verify all 30 instructor baselines | 2.885 | 2.838 | 3.255 |
+| Sum of the 30 solver calls only | 11.1073369 | 12.3035550 | 13.8388900 |
+| Complete formal driver, including solving, checking, scoring and writes | 22.201 | 22.853 | 28.400 |
+| Audit both sides for all 30 block-and-level conditions | 1.810 | 1.865 | 2.243 |
+| Generate report data and run the named Table 3 check | 2.527 | 2.497 | 3.071 |
 
-The local grading bundle also carries the run measured after the grading commit was fixed. Read its timing receipt with `git cat-file -p grading-r2-measurements`. The first line identifies the measured commit and must match `git rev-parse HEAD`.
+The import and verification rows come from the separate probe in §2. The solver sum is included in the complete driver time. The [timing record](docs/grading-timings.json) gives the unrounded values, versions, receipt fingerprints and timing boundaries. For a new run, consult `results/local-final-report/observations.json` for solver time and sampled memory. The R3 block times include starting a fresh PowerShell process. The Final result commands write a `receipt.json` with the shorter command-body time. The solve driver records its own interval in `reproduction.json`.
+
+For the measured run of the exact R3 grading commit, use `git cat-file -p grading-r3-measurements` in the supplied bundle. Its first line identifies the commit and must match `git rev-parse HEAD`. Its JSON records the actual download, installation, separate import and verification, complete driver, solver sum and peak sampled memory. The earlier `grading-r2-measurements` tag identifies the run of `2b3d51c0b7014edf6acc222f01a38475922f213c`.
 
 **Planning a reader run.** On a comparable Windows system, allow a few minutes for the first network download and installation, then about a minute for the numerical and plotting commands. Network, disk and CPU speed affect these estimates. Allow additional time for reading the diagrams.
 
