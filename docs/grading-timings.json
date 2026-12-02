@@ -1,0 +1,192 @@
+{
+  "environment": {
+    "OS": "Windows 11 x64, build 26300",
+    "Python": "CPython 3.13.9",
+    "PowerShell": "7.6.9",
+    "Git": "2.51.2.windows.1",
+    "OR-Tools": "9.15.6755",
+    "matplotlib": "3.11.2",
+    "CPU": "GenuineIntel Family 6 Model 183 Stepping 1",
+    "workers": 1,
+    "seed": 5491,
+    "limit_seconds_per_condition": 60
+  },
+  "original_T2_observation": {
+    "solver_wall_seconds_sum": "10.656288700047298190",
+    "optimizer_sampled_peak_rss_bytes": 123621376
+  },
+  "first_candidate": {
+    "commit": "fe37c9bf76b28c7762abbfe9908abcfb686708f9",
+    "tree": "e568c846dab3858a20a315d01f09d965a7ca85bf",
+    "timings": {
+      "download": {
+        "measurement": "download",
+        "seconds_unrounded": "23.8413156",
+        "seconds_as_displayed": "23.841",
+        "receipt_sha256": "9f18f6d7409b0fedd4df9b00956304f154a78f8e37b702cb20e5eef9cfebbc0b",
+        "source_field": "elapsed_seconds"
+      },
+      "install": {
+        "measurement": "install",
+        "seconds_unrounded": "26.6139759",
+        "seconds_as_displayed": "26.614",
+        "receipt_sha256": "29c3be40c4fdc35067146d9aa7afddf256b56e516f41b9a4aa6b8f8a6f6bd43c",
+        "source_field": "elapsed_seconds"
+      },
+      "preflight": {
+        "measurement": "preflight",
+        "seconds_unrounded": "4.1126938",
+        "seconds_as_displayed": "4.113",
+        "receipt_sha256": "afd0996cf4e4af735228d0504fdd6debb020cebfbfea586034957f25db9c08dd",
+        "source_field": "elapsed_seconds"
+      },
+      "baseline": {
+        "measurement": "baseline",
+        "seconds_unrounded": "2.8847213",
+        "seconds_as_displayed": "2.885",
+        "receipt_sha256": "33def4061e7c6b86298a7df5827b17c80a1575264196bdfcb184726e1fc8ec79",
+        "source_field": "elapsed_seconds"
+      },
+      "solve": {
+        "measurement": "solve",
+        "seconds_unrounded": "22.2006031",
+        "seconds_as_displayed": "22.201",
+        "receipt_sha256": "bbd267e66a5928b91315c60731dd59300f4ca250dfa223750b4d2134a78cf387",
+        "source_field": "elapsed_seconds"
+      },
+      "audit": {
+        "measurement": "audit",
+        "seconds_unrounded": "1.8100028",
+        "seconds_as_displayed": "1.810",
+        "receipt_sha256": "594fc978c497d01fb3122f1857471b3591c94aaa6f610c89889c0f6abcae3f30",
+        "source_field": "elapsed_seconds"
+      },
+      "report": {
+        "measurement": "report",
+        "seconds_unrounded": "2.5265986",
+        "seconds_as_displayed": "2.527",
+        "receipt_sha256": "005251d8a1ed4cbb2fb2d872157ead15c56ae3ee88e9505a5af0c980e25bb423",
+        "source_field": "elapsed_seconds"
+      },
+      "diagrams": {
+        "measurement": "diagrams",
+        "seconds_unrounded": "1.5748416",
+        "seconds_as_displayed": "1.575",
+        "receipt_sha256": "eb6018b51024df746f93bd539c81b9edcdfab96d4c891bb4936c079b5b2b53be",
+        "source_field": "elapsed_seconds"
+      },
+      "analysis": {
+        "measurement": "analysis",
+        "seconds_unrounded": "7.8982159",
+        "seconds_as_displayed": "7.898",
+        "receipt_sha256": "69defba65bfa7aa80c6616aa09df459afbd38cab55754ef96caa0584f4617b49",
+        "source_field": "elapsed_seconds"
+      },
+      "single": {
+        "measurement": "single",
+        "seconds_unrounded": "2.6660736",
+        "seconds_as_displayed": "2.666",
+        "receipt_sha256": "4f80e6f35428322183f5abbcf59c72392d50487c472d6e00db1cbbda4c829401",
+        "source_field": "elapsed_seconds"
+      },
+      "imports": {
+        "measurement": "grading CLI imports, inside a new interpreter",
+        "seconds_unrounded": "0.8047275999560952",
+        "seconds_as_displayed": "0.805",
+        "receipt_sha256": "5a1d8832b1ea93a1f80a5b9a620d20af036370b8e8ba8ddf2856bf41e9d901ee",
+        "source_field": "import_seconds"
+      },
+      "verification": {
+        "measurement": "preflight() call after imports",
+        "seconds_unrounded": "0.26330950018018484",
+        "seconds_as_displayed": "0.263",
+        "receipt_sha256": "5a1d8832b1ea93a1f80a5b9a620d20af036370b8e8ba8ddf2856bf41e9d901ee",
+        "source_field": "verification_seconds"
+      },
+      "solver_sum": {
+        "measurement": "sum of 30 solve_wall_seconds",
+        "seconds_unrounded": "11.107336899731308307",
+        "seconds_as_displayed": "11.1073369",
+        "receipt_sha256": "7cbb33a1a9b2fad9880f1875d2ba6adcf13afaed388f99761cf7504f631dcbd2",
+        "source_field": "RESOURCES.fresh.solver_wall_seconds_sum"
+      }
+    }
+  },
+  "revised_code": {
+    "commit": "f5b23ca28320184f74de267d86a4e1644cb5142c",
+    "tree": "f618b8f543c9c5506302435fd116a9a24fb37499",
+    "timings": {
+      "install": {
+        "measurement": "install",
+        "seconds_unrounded": "28.8127231",
+        "seconds_as_displayed": "28.813",
+        "receipt_sha256": "97eb06bcac2d19a8ccd7a704da169b7b99c0ca5e8a9846f8803c2771a61ef43e",
+        "source_field": "elapsed_seconds"
+      },
+      "preflight": {
+        "measurement": "preflight",
+        "seconds_unrounded": "4.1351513",
+        "seconds_as_displayed": "4.135",
+        "receipt_sha256": "e9e646a5f77578bcf6f5b7013cc5fffe52689e66a00344215d9cd3125600aceb",
+        "source_field": "elapsed_seconds"
+      },
+      "baseline": {
+        "measurement": "baseline",
+        "seconds_unrounded": "2.8377387",
+        "seconds_as_displayed": "2.838",
+        "receipt_sha256": "c8c34ffcea4eb13a4b21dcb68addc47f87e1a0062fd66762961ad83e3e5cd98e",
+        "source_field": "elapsed_seconds"
+      },
+      "solve": {
+        "measurement": "solve",
+        "seconds_unrounded": "22.8525911",
+        "seconds_as_displayed": "22.853",
+        "receipt_sha256": "051b77f32f9dbd733d4deaa4536e6d46b86860cb8edf42b63a78de8db1548918",
+        "source_field": "elapsed_seconds"
+      },
+      "audit": {
+        "measurement": "audit",
+        "seconds_unrounded": "1.8647185",
+        "seconds_as_displayed": "1.865",
+        "receipt_sha256": "cd7582a16f55c4fc9cd467f82abf81bb7067277ea7e0f795818dad7d2c751a75",
+        "source_field": "elapsed_seconds"
+      },
+      "report": {
+        "measurement": "report",
+        "seconds_unrounded": "2.4970482",
+        "seconds_as_displayed": "2.497",
+        "receipt_sha256": "3c19ef79ef293af9049c113fb346311396918a337b175d7a994fe4343f98ecba",
+        "source_field": "elapsed_seconds"
+      },
+      "imports": {
+        "measurement": "grading CLI imports, inside a new interpreter",
+        "seconds_unrounded": "0.7789412001147866",
+        "seconds_as_displayed": "0.779",
+        "receipt_sha256": "da0c85bb2090ca847d609bd53288218e0eeef824fa849bdf9076632a9dba7c11",
+        "source_field": "import_seconds"
+      },
+      "verification": {
+        "measurement": "preflight() call after imports",
+        "seconds_unrounded": "0.2467067998368293",
+        "seconds_as_displayed": "0.247",
+        "receipt_sha256": "da0c85bb2090ca847d609bd53288218e0eeef824fa849bdf9076632a9dba7c11",
+        "source_field": "verification_seconds"
+      },
+      "solver_sum": {
+        "measurement": "sum of 30 solve_wall_seconds",
+        "seconds_unrounded": "12.303555000340566027",
+        "seconds_as_displayed": "12.3035550",
+        "receipt_sha256": "a9248c4c798de842679b637b634e28ac324a9e40fe1cd24c1c68018644d9eb86",
+        "source_field": "RESOURCES.fresh.solver_wall_seconds_sum"
+      }
+    }
+  },
+  "scope": {
+    "download": "Network retrieval and pip hash checks for 19 wheels. The revised-code timing checkout used the same verified wheels from disk.",
+    "install": "Offline installation in a new venv plus pip check.",
+    "preflight": "Whole PowerShell block, includes process startup, imports, validation and receipt write.",
+    "imports_and_verification": "Separate fresh Python process; perf_counter around import of scripts.final_results, then around preflight(). Excludes interpreter startup, JSON printing and other README blocks.",
+    "solver_sum": "Sum of 30 per-solver wall times in seconds. Subset of the complete solve block.",
+    "other_blocks": "Wall time of the corresponding README block. The solve block includes input checks, rebuilding, scoring and disk writes."
+  }
+}

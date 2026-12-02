@@ -65,6 +65,25 @@ if ($LASTEXITCODE -ne 0) { throw 'Environment or frozen inputs differ' }
 
 The preflight receipt records the interpreter, package versions, teacher input SHA-256, 57 frozen inputs and 160 frozen experimental artifacts. Generated outputs use fresh `results/local-*` directories. Preserve a failed attempt and use a new checkout or new output names for a retry.
 
+To measure imports and input verification separately, run this probe at the repository root. It starts a new Python process, times the import of the grading entry point (including the CP-SAT bindings), then times its `preflight()` checks. The two intervals exclude interpreter startup and writing the command receipt.
+
+<!-- run: importcheck -->
+```powershell
+@'
+from time import perf_counter
+start = perf_counter()
+from scripts.final_results import preflight
+loaded = perf_counter()
+evidence = preflight()
+verified = perf_counter()
+import json
+print(json.dumps({"import_seconds": loaded - start, "verification_seconds": verified - loaded,
+                  "frozen_inputs": evidence["frozen_inputs_checked"],
+                  "frozen_artifacts": evidence["frozen_files_checked"], "versions": evidence["versions_checked"]}))
+'@ | & $Num -B -
+if ($LASTEXITCODE -ne 0) { throw 'Import or independent input verification failed' }
+```
+
 ## 3. Generate both sides, then compare them
 
 First create 30 baseline graphs from the instructor's definitions and verify calibration. Then solve the same two graphs at levels 0–14 and maximum level 14. Each fresh solution receives an independent structure/level audit and an instructor score.
@@ -109,7 +128,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Named Table 3 comparison failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Complete diagram reproduction failed' }
 ```
 
-Open `results/local-final-report/index.json` to locate an individual claim. The report directory contains `comparison.csv`, `tables/`, and `figures/` with the source data for both figures. `check-report` prints `TABLE-3 | attention-L05 | saving 7859.9054 ms | 14.6755%`. Open `results/local-final-diagrams/index.html` for the 30 graph pairs. Every side has its own zoomable SVG and label data. An edge has matching OUT and IN identifiers and an arrow at the receiving port. B1 counts refreshed ciphertexts and B2 counts refreshed pairs. Both can serve multiple successors from one paid node.
+Open `results/local-final-report/index.json` to locate an individual claim. The report directory contains `comparison.csv`, `tables/`, and `figures/` with the source data for both figures. For Table 3, `check-report` checks the case, unit, subtraction order and each named CSV cell against the audit. It prints `TABLE-3 | attention-L05 | saving 7859.9054 ms | 14.6755% | Baseline minus optimized`. Open `results/local-final-diagrams/index.html` for the 30 graph pairs. Every side has its own zoomable SVG and label data. An edge has matching OUT and IN identifiers and an arrow at the receiving port. B1 counts refreshed ciphertexts and B2 counts refreshed pairs. Both can serve multiple successors from one paid node.
 
 To reproduce the earlier seven figure sets and their point tables, run the two commands below. The output contains the original per-block curves and four selected optimized placements. On the recorded analysis machine these steps took about six seconds to generate and less than a second to verify. The Final index above adds the other graph sides.
 
@@ -140,6 +159,29 @@ if ($LASTEXITCODE -ne 0) { throw 'Attention L5 diagram generation failed' }
 | Attention 0–5 | 45,698.2664 | 14.6755% |
 | Attention 6–14 | 41,537.6664 | 22.4438% |
 
-The MLP baseline is `28129.6897 + 0.16 × input level` ms. The Attention baseline is 53,558.1718 ms. The percentage denominator is the baseline at the same level. The report's original 30 timed solver calls total 10.6562887 s, with peak sampled optimizer memory of 117.895 MiB. The new formal driver's wall time also includes setup, checking and writes. A Windows CPU rehearsal of that complete driver took about 26 s. Allow roughly a minute for a new numerical pass and additional time for setup and inspecting images. The audit and each generation command write their own elapsed seconds to `receipt.json`. `observations.json` records the fresh solver-only total and sampled memory separately. Hardware and installation time are environment-specific.
+The MLP baseline is `28129.6897 + 0.16 × input level` ms. The Attention baseline is 53,558.1718 ms. The percentage denominator is the baseline at the same level. **Original report observation.** The 30 frozen T2 solver calls totalled **10.6562887 s**, with a sampled optimizer peak of **117.895 MiB**. The report estimates inference latency in model milliseconds. All times below measure work on the reader's computer in seconds.
+
+### Measured reproduction times
+
+Both measured revisions ran on the same Windows 11 x64 host (build 26300, Intel Family 6 Model 183), in separate CPython 3.13.9 environments with PowerShell 7.6.9 and OR-Tools 9.15.6755. Each solve used one CPU worker, seed 5491 and a 60 s limit. **First candidate** identifies `fe37c9bf76b28c7762abbfe9908abcfb686708f9`. **Revised code** identifies `f5b23ca28320184f74de267d86a4e1644cb5142c`, the measured parent of the grading commit. The grading commit adds this guide and its timing data to the same code, inputs and dependency lock.
+
+| Timed work | First candidate (s) | Revised code (s) |
+|---|---:|---:|
+| Download 19 wheels from PyPI and verify their hashes | 23.841 | Used the verified wheels on disk |
+| Install into a new venv from those wheels and run `pip check` | 26.614 | 28.813 |
+| Complete preflight command, including startup, imports, verification and receipt | 4.113 | 4.135 |
+| Import the grading entry point in a separate, fresh process | 0.805 | 0.779 |
+| Verify versions, teacher input and frozen files after those imports | 0.263 | 0.247 |
+| Generate and verify all 30 instructor baselines | 2.885 | 2.838 |
+| Sum of the 30 solver calls only | 11.1073369 | 12.3035550 |
+| Complete formal driver, including solving, checking, scoring and writes | 22.201 | 22.853 |
+| Audit both sides for all 30 block-and-level conditions | 1.810 | 1.865 |
+| Generate report data and run the named Table 3 check | 2.527 | 2.497 |
+
+The import and verification rows come from the separate probe in §2. The solver sum is included in the complete driver time. The [timing record](docs/grading-timings.json) gives the unrounded values, versions, receipt fingerprints and timing boundaries. For a new run, consult `results/local-final-report/observations.json` for solver time and sampled memory. Each generation command also writes a `receipt.json` with its command-body time.
+
+The local grading bundle also carries the run measured after the grading commit was fixed. Read its timing receipt with `git cat-file -p grading-r2-measurements`. The first line identifies the measured commit and must match `git rev-parse HEAD`.
+
+**Planning a reader run.** On a comparable Windows system, allow a few minutes for the first network download and installation, then about a minute for the numerical and plotting commands. Network, disk and CPU speed affect these estimates. Allow additional time for reading the diagrams.
 
 [Method and implementation](docs/s2-method.md) · [Instructor rules and metrics](docs/rules-and-metrics.md) · [Source attribution and dependency licences](THIRD_PARTY_NOTICES.md) · [Earlier Proposal and Milestone](reports/README.md)
