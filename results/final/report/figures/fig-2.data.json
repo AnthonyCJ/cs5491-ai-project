@@ -1,0 +1,101 @@
+{
+  "baseline": {
+    "nodes": [
+      "iter1_affine_s_attn",
+      "Boot1_s_iter1_attn",
+      "iter1_invsqrt_attn",
+      "iter1_ylam_attn"
+    ],
+    "edges": [
+      {
+        "from": "iter1_affine_s_attn",
+        "to": "Boot1_s_iter1_attn",
+        "ciphertexts": 1,
+        "level": 3
+      },
+      {
+        "from": "Boot1_s_iter1_attn",
+        "to": "iter1_invsqrt_attn",
+        "ciphertexts": 1,
+        "level": 14
+      },
+      {
+        "from": "iter1_invsqrt_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 1,
+        "level": 6
+      }
+    ],
+    "merge_inputs": [
+      {
+        "from": "mask_y_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 8,
+        "level": 5
+      },
+      {
+        "from": "iter1_invsqrt_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 1,
+        "level": 6
+      }
+    ],
+    "invsqrt_ms": "8691.15",
+    "update_ms": "0.7507",
+    "inverse_input": 14,
+    "update_input": 5
+  },
+  "optimized": {
+    "nodes": [
+      "iter1_affine_s_attn",
+      "iter1_invsqrt_attn",
+      "s2_B1_iter1_invsqrt_attn",
+      "s2_M1_11_iter1_invsqrt_attn",
+      "iter1_ylam_attn"
+    ],
+    "edges": [
+      {
+        "from": "iter1_affine_s_attn",
+        "to": "iter1_invsqrt_attn",
+        "ciphertexts": 1,
+        "level": 8
+      },
+      {
+        "from": "iter1_invsqrt_attn",
+        "to": "s2_B1_iter1_invsqrt_attn",
+        "ciphertexts": 1,
+        "level": 0
+      },
+      {
+        "from": "s2_B1_iter1_invsqrt_attn",
+        "to": "s2_M1_11_iter1_invsqrt_attn",
+        "ciphertexts": 1,
+        "level": 14
+      },
+      {
+        "from": "s2_M1_11_iter1_invsqrt_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 1,
+        "level": 11
+      }
+    ],
+    "merge_inputs": [
+      {
+        "from": "mask_y_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 8,
+        "level": 11
+      },
+      {
+        "from": "s2_M1_11_iter1_invsqrt_attn",
+        "to": "iter1_ylam_attn",
+        "ciphertexts": 1,
+        "level": 11
+      }
+    ],
+    "invsqrt_ms": "5317.53",
+    "update_ms": "1.1485",
+    "inverse_input": 8,
+    "update_input": 11
+  }
+}

@@ -21,6 +21,12 @@ from bootplacement.s2_runner import digest, original_graph, read_json, verify
 
 
 def breakdown(nodes, audit):
+    """Return four exact millisecond costs and their sum, counting each node once.
+
+    Node IDs must be unique and match every independently audited node cost.
+    Shared refreshes therefore incur a single charge across their consumers.
+    Incomplete coverage or an inconsistent total raises ValueError.
+    """
     parts = {"ordinary_ms": Decimal(0), "bootstrap1_ms": Decimal(0),
              "bootstrap2_ms": Decimal(0), "modswitch_ms": Decimal(0)}
     kinds = {"Bootstrap1": "bootstrap1_ms", "Bootstrap2": "bootstrap2_ms", "Modswitch": "modswitch_ms"}
@@ -34,6 +40,12 @@ def breakdown(nodes, audit):
 
 
 def check(output, check_output):
+    """Rescore a one-condition run directory and write a new receipt.
+
+    Check reconstruction, bounds, both placements and the instructor comparison.
+    Reject an existing receipt, a nonoptimal result or any failed numerical check.
+    Return the same evidence dictionary written to check_output.
+    """
     require(not check_output.exists(), "Refusing to overwrite a check")
     started = datetime.now(timezone.utc).isoformat()
     start_wall, start_cpu = time.perf_counter(), time.process_time()

@@ -20,6 +20,8 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from bootplacement.frozen_inputs import historical_input
 FORMAL = ROOT / "results/T2-FORMAL-20261004-004"
 FORMAL_MANIFEST_SHA256 = "0c465b0e11b76c417aa731da2863ad5739a24629e7246d9663559c154472e1f1"
 
@@ -96,7 +98,7 @@ def reproduce(output):
         raise ValueError("Formal evidence manifest differs")
     frozen = read(FORMAL / "inputs.sha256.json")
     for name, expected in frozen.items():
-        path = (ROOT / name).resolve()
+        path = historical_input(ROOT, name)
         if not path.is_relative_to(ROOT) or digest(path) != expected:
             raise ValueError("Frozen input differs: " + name)
     conditions = read(FORMAL / "conditions.json")

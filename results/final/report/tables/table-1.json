@@ -1,0 +1,16 @@
+{
+  "allowed_chains": [
+    "direct",
+    "M",
+    "B1",
+    "B1 \u2192 M",
+    "B2",
+    "B2 \u2192 M"
+  ],
+  "source": "docs/s2-method.md",
+  "implementation": [
+    "src/bootplacement/s2_model.py",
+    "src/bootplacement/s2_placement.py",
+    "src/bootplacement/s2_validation.py"
+  ]
+}

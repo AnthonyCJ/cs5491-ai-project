@@ -1,0 +1,6 @@
+{
+  "unit": "ms",
+  "case": "attention-L05",
+  "meaning": "Whole-graph instructor-model estimated latency",
+  "difference": "Baseline minus optimized"
+}

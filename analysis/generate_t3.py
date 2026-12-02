@@ -17,8 +17,11 @@ from pathlib import Path
 import platform
 import tempfile
 import textwrap
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from bootplacement.frozen_inputs import historical_input
 SOURCE_ID = "T2-FORMAL-20261004-004"
 SOURCE = ROOT / "results" / SOURCE_ID
 EXPECTED_SOURCE_MANIFEST = "0c465b0e11b76c417aa731da2863ad5739a24629e7246d9663559c154472e1f1"
@@ -71,7 +74,7 @@ def load_inputs():
         require(digest(checked_path(SOURCE, relative)) == expected, f"Changed evidence: {relative}")
     public_inputs = read(SOURCE / "inputs.sha256.json")
     for relative, expected in public_inputs.items():
-        require(digest(checked_path(ROOT, relative)) == expected, f"Changed frozen input: {relative}")
+        require(digest(historical_input(ROOT, relative)) == expected, f"Changed frozen input: {relative}")
     summary = read(SOURCE / "summary.json")
     raw_rows = summary["numerical_results"]
     with (SOURCE / "summary.csv").open(encoding="utf-8-sig", newline="") as handle:
@@ -149,8 +152,14 @@ def save_both(fig, stem):
 
 
 def draw_curve(rows, module, stem):
+    """Plot the 15 ordered levels of one block and save SVG, PNG and exact point data.
+
+    The upper series use instructor-model milliseconds. The lower series uses the
+    same-level baseline as its denominator. Missing or reordered levels fail here.
+    """
     from matplotlib.ticker import StrMethodFormatter
     subset = [r for r in rows if r["module"] == module]
+    require([r["l_init"] for r in subset] == list(range(15)), module + " curve needs ordered levels 0 to 14")
     title = "MLP" if module == "mlp" else "Attention"
     levels = [r["l_init"] for r in subset]
     baseline = [float(r["baseline_estimated_latency_ms"]) for r in subset]

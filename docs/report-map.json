@@ -1,0 +1,425 @@
+{
+  "report": "F-REVIEW-20261202-04",
+  "entries": [
+    {
+      "id": "MODEL",
+      "location": "\u00a71 p. 1, decision and cost objective. \u00a72 p. 2, Table 1 and reconstruction.",
+      "kind": "claim"
+    },
+    {
+      "id": "EXAMPLE-MLP",
+      "location": "\u00a71 p. 1, opening edge example and cost paragraph.",
+      "kind": "claim"
+    },
+    {
+      "id": "SHARED-B1",
+      "location": "\u00a72 p. 2, Table 1 and paragraph beginning \u2018In the saved four-ciphertext example\u2019.",
+      "kind": "claim"
+    },
+    {
+      "id": "BOUND",
+      "location": "\u00a72 p. 2, final two paragraphs under the feasibility and bound heading.",
+      "kind": "claim"
+    },
+    {
+      "id": "PROTOCOL",
+      "location": "\u00a73 p. 3, first two paragraphs on the matched experiment.",
+      "kind": "claim"
+    },
+    {
+      "id": "RESOURCES",
+      "location": "\u00a73 p. 3, second paragraph on solver wall time and process memory.",
+      "kind": "claim"
+    },
+    {
+      "id": "METRICS",
+      "location": "\u00a73 p. 3, metric definitions, and p. 4, Table 2.",
+      "kind": "claim"
+    },
+    {
+      "id": "FIG-1",
+      "location": "\u00a73 p. 3, Figure 1. \u00a71 p. 1, closing summary.",
+      "kind": "figure"
+    },
+    {
+      "id": "TABLE-2",
+      "location": "\u00a73 p. 4, Table 2 and the two baseline expressions.",
+      "kind": "table"
+    },
+    {
+      "id": "THRESH-MLP",
+      "location": "\u00a73 p. 4, threshold paragraphs below Table 2. Figure 1 is on p. 3.",
+      "kind": "claim"
+    },
+    {
+      "id": "THRESH-ATTN",
+      "location": "\u00a73 p. 4, threshold paragraphs below Table 2. Figure 1 is on p. 3.",
+      "kind": "claim"
+    },
+    {
+      "id": "TABLE-3",
+      "location": "\u00a73 p. 4, Table 3 and its adjacent paragraphs on Attention L5.",
+      "kind": "table"
+    },
+    {
+      "id": "FIG-2",
+      "location": "\u00a74 p. 5, Figure 2 and both paragraphs under the reading example.",
+      "kind": "figure"
+    },
+    {
+      "id": "REPRO",
+      "location": "\u00a73 p. 4, closing scope paragraph. References p. 6, item [7].",
+      "kind": "claim"
+    },
+    {
+      "id": "SCOPE",
+      "location": "\u00a73 p. 4, closing paragraph following Table 3.",
+      "kind": "claim"
+    },
+    {
+      "id": "REFERENCES",
+      "location": "\u00a7\u00a71\u20134, pp. 1\u20135, in-text citations and captions. References p. 6, [1]\u2013[7].",
+      "kind": "references"
+    },
+    {
+      "id": "FORMAT",
+      "location": "\u00a7\u00a71\u20134 on pp. 1\u20135 plus the references-only p. 6.",
+      "kind": "document"
+    },
+    {
+      "id": "COND-mlp-L00",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L00",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L00",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L00",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L01",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L01",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L01",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L01",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L02",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L02",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L02",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L02",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L03",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L03",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L03",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L03",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L04",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L04",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L04",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L04",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L05",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L05",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L05",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L05",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L06",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L06",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L06",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L06",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L07",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L07",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L07",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L07",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L08",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L08",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L08",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L08",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L09",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L09",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L09",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L09",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L10",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L10",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L10",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L10",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L11",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L11",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L11",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L11",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L12",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L12",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-mlp-L12",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L12",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L13",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L13",
+      "kind": "condition"
+    },
+    {
+      "id": "FULL-mlp-L13-optimized",
+      "location": "\u00a73 p. 4, threshold paragraph; companion mlp-L13 / optimized",
+      "kind": "full diagram"
+    },
+    {
+      "id": "PAIR-mlp-L13",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L13",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-mlp-L14",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row mlp-L14",
+      "kind": "condition"
+    },
+    {
+      "id": "FULL-mlp-L14-optimized",
+      "location": "\u00a73 p. 4, threshold paragraph; companion mlp-L14 / optimized",
+      "kind": "full diagram"
+    },
+    {
+      "id": "PAIR-mlp-L14",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row mlp-L14",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L00",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L00",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L00",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L00",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L01",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L01",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L01",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L01",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L02",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L02",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L02",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L02",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L03",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L03",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L03",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L03",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L04",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L04",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L04",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L04",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L05",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. \u00a73 p. 4 Table 3 and \u00a74 p. 5 Figure 2. Companion row attention-L05",
+      "kind": "condition"
+    },
+    {
+      "id": "FULL-attention-L05-baseline",
+      "location": "\u00a74 p. 5, Figure 2; companion attention-L05 / baseline",
+      "kind": "full diagram"
+    },
+    {
+      "id": "FULL-attention-L05-optimized",
+      "location": "\u00a74 p. 5, Figure 2; companion attention-L05 / optimized",
+      "kind": "full diagram"
+    },
+    {
+      "id": "PAIR-attention-L05",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L05. \u00a74 p. 5 Figure 2",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L06",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L06",
+      "kind": "condition"
+    },
+    {
+      "id": "FULL-attention-L06-optimized",
+      "location": "\u00a73 p. 4, threshold paragraph; companion attention-L06 / optimized",
+      "kind": "full diagram"
+    },
+    {
+      "id": "PAIR-attention-L06",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L06",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L07",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L07",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L07",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L07",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L08",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L08",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L08",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L08",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L09",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L09",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L09",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L09",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L10",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L10",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L10",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L10",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L11",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L11",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L11",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L11",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L12",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L12",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L12",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L12",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L13",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L13",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L13",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L13",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "COND-attention-L14",
+      "location": "\u00a73 p. 3 Figure 1 and p. 4 Table 2. Companion row attention-L14",
+      "kind": "condition"
+    },
+    {
+      "id": "PAIR-attention-L14",
+      "location": "\u00a73 p. 3 Figure 1, p. 4 complete diagram index. Companion pair row attention-L14",
+      "kind": "diagram pair"
+    },
+    {
+      "id": "GRADING-PAIR",
+      "location": "\u00a7\u00a71\u20134 on pp. 1\u20135, references on p. 6 and the return fields of this ledger.",
+      "kind": "release"
+    },
+    {
+      "id": "FOUR-SECTIONS",
+      "location": "\u00a7\u00a71\u20134, heading coordinates and section-specific evidence on pp. 1\u20135.",
+      "kind": "document"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Cost component,Baseline,Optimized,Baseline − optimized
+Ordinary operators,33851.7818,24951.7264,8900.0554
+Bootstrap1,9361.3500,10401.5000,-1040.1500
+Bootstrap2,10345.0400,10345.0400,0.0000
+Modswitch,0.0000,0.0000,0.0000
+Total,53558.1718,45698.2664,7859.9054

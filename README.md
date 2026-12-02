@@ -1,103 +1,145 @@
-# Automated Bootstrapping Placement
+# Automated bootstrapping placement
 
-This project chooses where to refresh encrypted values in two supplied computation
-graphs: a multilayer perceptron (MLP) block and an attention block. Ordinary
-operations consume computation levels according to the course rules; refreshes
-restore levels but add cost. We jointly choose levels, insertion chains and shared
-refreshes using Constraint Programming - Satisfiability (CP-SAT), the integer
-constraint solver in Google's OR-Tools toolkit. We then reconstruct the complete
-directed acyclic graph (DAG) and check its legality and cost independently.
+This project chooses where to refresh encrypted values in two instructor-supplied computation graphs, a multilayer perceptron (MLP) and an attention block. The team models placements with the OR-Tools Constraint Programming – Satisfiability (CP-SAT) solver, reconstructs the resulting graph, and checks it against the instructor's rules and scorer. The objective is **estimated inference latency in the course cost model**, in milliseconds. A solver's separately timed search runs on a CPU and is reported in seconds.
 
-The objective is total **estimated inference latency** in the supplied course
-model, including ordinary operations and distinct shared insertions. It is not
-measured encrypted execution time or simply the number of refreshes. The
-instructor supplies the graphs, cost functions, reference placements and scorer;
-the project supplies the formulation, reconstruction, checks and analysis.
-Read the [method](docs/s2-method.md) and [rules and metrics](docs/rules-and-metrics.md).
+**Start with a result.** At Attention input level 5 the optimized placement uses 18 refreshes against the baseline's 17. Ordinary operations save 8,900.0554 ms and Bootstrap1 adds 1,040.1500 ms. The other two components have equal costs. The net saving is **7,859.9054 ms (14.6755%)**. Inspect the [named fee columns](results/final/report/tables/table-3.csv), the [two complete graphs](results/final/diagrams/index.html#attention-L05), or the [local path in Figure 2](results/final/report/figures/fig-2.svg).
 
-## Results and current reports
+The [30-condition comparison](results/final/report/comparison.csv), [Figure 1](results/final/report/figures/fig-1.svg), [Table 2](results/final/report/tables/table-2.csv) and [complete diagram index](results/final/diagrams/index.html) are included. After checkout, open the HTML index in a browser. In GitHub's file viewer you can navigate the [condition directories](results/final/diagrams) directly. The [report evidence guide](docs/report-results.md) connects the 84 result identifiers to the original data, figures, program and report locations.
 
-The frozen formal comparison covers **30 conditions on two fixed graphs**: input
-levels 0-14 for each graph, with maximum level 14. Every saved solution passed its
-checks, strictly improved its same-input instructor baseline and recorded an
-optimal objective equal to the solver lower bound within the encoded model.
-This does not establish optimality for a broader encryption system.
+## 1. Obtain the grading revision
 
-| Graph and input levels | Optimized estimated latency (milliseconds, ms) |
-|---|---:|
-| MLP, 0-13 | 26069.9524 |
-| MLP, 14 | 21911.5924 |
-| Attention, 0-5 | 45698.2664 |
-| Attention, 6-14 | 41537.6664 |
+Use **Windows x64, Git, PowerShell and 64-bit CPython 3.13.9** with its Windows `py` launcher. The numerical path uses OR-Tools 9.15.6755, one CPU worker, seed 5491 and a 60-second limit per condition. The two graphs, costs, baseline placements and scorer are included. No training dataset, GPU, account, API key or document fonts are required for the numerical commands. Obtain prerequisites from [Python](https://www.python.org/downloads/release/python-3139/), [Git for Windows](https://git-scm.com/install/windows) and [PowerShell](https://github.com/PowerShell/PowerShell).
 
-The [complete formal table](results/T2-FORMAL-20261004-004/summary.csv) retains all
-conditions, metrics and original resource measurements. The
-[analysis](results/T3-ANALYSIS-20261005-001/README.md) provides full comparisons,
-cost explanations and four complete placement diagrams. Its figures derive from
-the frozen results, without a new optimization run.
+Start PowerShell in an empty parent directory. Enter the repository URL and the **grading commit or tag supplied with the submission**. A reviewer of a local candidate can enter the supplied Git bundle path and its full commit in the same prompts. These two values can also be supplied through the process environment variables shown below. Run the remaining blocks in the same shell, from the new repository root.
 
-| Report | Current document and reproduction relationship |
-|---|---|
-| [Submitted Proposal: P-TERMS-ID-v1](reports/proposal/versions/P-TERMS-ID-v1/proposal.pdf) | Accepted terminology revision. Independently rebuilt and its one page checked during the later same-machine isolated reproduction; it was not the Proposal rebuilt in the earlier R6/R7 reader evidence. |
-| [Current Milestone: M-D2-ID-v1, R5](reports/milestone/versions/M-D2-ID-v1/milestone.pdf) | Accepted four-page report using the formal results and recorded reproduction. Its unchanged 21-file companion is included in the Milestone grading version, not in fixed candidate 02. |
-| [Historical reports](reports/README.md) | Earlier versions and their generation inputs remain available with their original evidence and dates. |
+<!-- run: acquire -->
+```powershell
+$ErrorActionPreference = 'Stop'
+$Source = $env:CS5491_REPOSITORY
+if (-not $Source) { $Source = Read-Host 'Submitted repository URL or candidate bundle path' }
+$GradingRef = $env:CS5491_GRADING_REF
+if (-not $GradingRef) { $GradingRef = Read-Host 'Grading commit or tag' }
+git -c core.autocrlf=false clone --no-checkout -- $Source final-reader
+if ($LASTEXITCODE -ne 0) { throw 'Could not acquire the grading repository' }
+Set-Location -LiteralPath final-reader
+$Graded = git rev-parse --verify --end-of-options ($GradingRef + '^{commit}')
+if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve the supplied grading identifier' }
+git checkout --detach $Graded
+if ($LASTEXITCODE -ne 0 -or (git rev-parse HEAD) -ne $Graded) { throw 'Wrong grading checkout' }
+git rev-parse HEAD 'HEAD^{tree}'
+```
 
-The Milestone PDF remains the accepted 13 November 2026 report. Its page-4
-statements that a grading version was not yet designated and that new companions
-awaited publication are **as of 13 November 2026**. For this delivery, use grading
-tag [`milestone-grading-v1`](https://github.com/AnthonyCJ/cs5491-ai-project/tree/milestone-grading-v1)
-and the [submission record](docs/milestone-submission.md); it identifies the
-unchanged report and complete companion.
+## 2. Install into an empty environment and verify inputs
 
-## Read, acquire and reproduce
+Create a separate virtual environment. The wheel lock binds the 19 numerical packages to their published Windows wheel digests. The download block obtains those files from PyPI into this checkout's own directory, and the install block uses only those verified files. Allow several minutes for a first download and install. Actual time depends on network and disk.
 
-1. Select the correct object in the [installation guide](docs/installation.md):
-   the Milestone grading version or the earlier fixed engineering snapshot.
-   Each has its own inventory check; preserved older inventories apply only to their original objects.
-2. Follow the [reproduction guide](docs/reproduction.md) for exact numerical,
-   figure and report commands, prerequisites, expected outputs and timing scope.
-3. Use the [scoring criteria](docs/grading.md),
-   [viewing guide](docs/reader-visual.md) and
-   [verification summary dated 14 November 2026](docs/verification-20261114.md)
-   to assess the outputs and understand existing coverage.
-4. Consult [source access and distribution scope](docs/public-scope.md) and the
-   [version map](docs/version-map.md) before sharing or choosing a grading version.
+<!-- run: environment -->
+```powershell
+py -3.13 -B -c "import platform, struct, sys; print(sys.version); assert platform.python_version() == '3.13.9' and struct.calcsize('P') == 8"
+if ($LASTEXITCODE -ne 0) { throw 'Install 64-bit CPython 3.13.9' }
+if (Test-Path -LiteralPath '.venv-s2') { throw 'Start from a new checkout' }
+py -3.13 -m venv .venv-s2
+if ($LASTEXITCODE -ne 0) { throw 'Could not create the numerical environment' }
+$Num = (Resolve-Path -LiteralPath '.venv-s2/Scripts/python.exe').Path
+```
 
-The tested installation route uses Windows x64, PowerShell 7.6.9, numerical
-CPython 3.13.9 and document CPython 3.12.14 with separate pinned dependencies.
-Report builds require legally available Times New Roman. The recorded isolated
-reproduction shared Windows, hardware, viewing tools and fonts; another machine,
-a new operating system and a newly installed viewing stack remain untested.
+<!-- run: download -->
+```powershell
+& $Num -m pip --isolated download --disable-pip-version-check --no-cache-dir --only-binary=:all: --no-deps --require-hashes --index-url https://pypi.org/simple -r requirements-final-win-x64.txt -d .tools/wheels
+if ($LASTEXITCODE -ne 0) { throw 'Public wheel download or hash check failed' }
+```
 
-## Version and availability
+<!-- run: install -->
+```powershell
+& $Num -m pip --isolated install --disable-pip-version-check --no-cache-dir --no-index --find-links .tools/wheels --only-binary=:all: --no-deps --require-hashes -r requirements-final-win-x64.txt
+if ($LASTEXITCODE -ne 0) { throw 'Pinned installation failed' }
+& $Num -m pip --isolated check
+if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+```
 
-**Milestone grading version: `milestone-grading-v1`.** This delivery continues
-the accepted candidate-02 history and the accepted 14 November R3 documentation
-integration, retaining the accepted report and all its companions. The
-[Milestone inventory](milestone-manifest.json) and
-[checksum](milestone-manifest.sha256) identify this 603-file payload. Extra files
-in a producer's working directory are not part of this object. The preserved
-R3 integration inventory describes the earlier 600-file local object only.
+<!-- run: preflight -->
+```powershell
+& $Num -B scripts/final_results.py preflight --out results/local-final-preflight
+if ($LASTEXITCODE -ne 0) { throw 'Environment or frozen inputs differ' }
+```
 
-The engineering basis is
-[commit ad6d8e47c4af9a05901369ca2dcf110c7b522b94](https://github.com/AnthonyCJ/cs5491-ai-project/tree/ad6d8e47c4af9a05901369ca2dcf110c7b522b94),
-tag `engineering-candidate-20261113-02`. Its 574-file anonymous acquisition and
-same-machine reproduction chain were accepted on 13 November 2026. The preserved
-[candidate inventory](candidate-manifest.json) describes **that fixed snapshot
-only**, not this grading version. Candidate 02 contains neither the new
-Milestone directory nor these updated instructions.
+The preflight receipt records the interpreter, package versions, teacher input SHA-256, 57 frozen inputs and 160 frozen experimental artifacts. Generated outputs use fresh `results/local-*` directories. Preserve a failed attempt and use a new checkout or new output names for a retry.
 
-The [public repository homepage](https://github.com/AnthonyCJ/cs5491-ai-project)
-is a dynamic navigation entry; its default branch is not assumed and its current
-contents are not automatically accepted or designated for grading. Use the
-explicit grading tag and its resolved commit in the [submission record](docs/milestone-submission.md),
-rather than assuming that a later default-branch update is the submitted version.
+## 3. Generate both sides, then compare them
 
-The original candidate 01 installation failure remains recorded. A local command
-correction, unchanged-input evidence inheritance, subsequent public acquisition
-and user acceptance are distinct events, summarized in the
-[dated verification record](docs/verification-20261114.md). Old `pending` or
-`untested` fields retain their creation-time meaning; the
-[historical evidence guide](docs/historical-evidence.md) explains them. This
-grading preparation performs no new scientific experiment and makes no claim
-of complete final-stage verification, a Final report or actual course submission.
+First create 30 baseline graphs from the instructor's definitions and verify calibration. Then solve the same two graphs at levels 0–14 and maximum level 14. Each fresh solution receives an independent structure/level audit and an instructor score.
+
+<!-- run: baseline -->
+```powershell
+& $Num -B run_baselines.py run --output results/local-final-baseline
+if ($LASTEXITCODE -ne 0) { throw 'Baseline generation failed' }
+& $Num -B run_baselines.py verify --output results/local-final-baseline
+if ($LASTEXITCODE -ne 0) { throw 'Baseline verification failed' }
+```
+
+<!-- run: solve -->
+```powershell
+& $Num -B scripts/reproduce.py --output results/local-final-formal
+if ($LASTEXITCODE -ne 0) { throw 'Read the active condition and first error in reproduction.json' }
+```
+
+<!-- run: audit -->
+```powershell
+& $Num -B scripts/final_results.py audit --all --fresh-root results/local-final-formal --baseline-root results/local-final-baseline --out results/local-final-audit
+if ($LASTEXITCODE -ne 0) { throw 'Condition audit failed' }
+```
+
+Expect 30 calibrated baselines, 30 completed formal conditions in `results/local-final-formal/reproduction.json`, and 30 entries in `results/local-final-audit/audit.json`. For each condition the latter file contains both fresh and frozen inputs and fingerprints, legality, unrounded scores, the four fee components, counts, depth, budget, utilisation, objective, bound, solver time and placement differences.
+
+A lower unrounded optimized cost is required at every level. Independent decimal costs sum exactly. The instructor's floating-point latency must be within **0.0000001 ms** of each independent total. The integer objective equals the decimal cost multiplied by 10,000 and equals the saved lower bound with zero gap. This establishes optimality for the encoded model. Two solutions can have the same objective and different free switches. The report figures use the saved placement and the audit identifies changed nodes or edges in any equal-cost fresh solution.
+
+## 4. Recreate the report tables, figures and all 30 pairs
+
+<!-- run: report -->
+```powershell
+& $Num -B scripts/final_results.py report-data --audit results/local-final-audit/audit.json --out results/local-final-report
+if ($LASTEXITCODE -ne 0) { throw 'Report data generation failed' }
+& $Num -B scripts/final_results.py check-report --audit results/local-final-audit/audit.json --report results/local-final-report
+if ($LASTEXITCODE -ne 0) { throw 'Named Table 3 comparison failed' }
+```
+
+<!-- run: diagrams -->
+```powershell
+& $Num -B scripts/final_results.py diagrams --all --source frozen --out results/local-final-diagrams
+if ($LASTEXITCODE -ne 0) { throw 'Complete diagram reproduction failed' }
+```
+
+Open `results/local-final-report/index.json` to locate an individual claim. The report directory contains `comparison.csv`, `tables/`, and `figures/` with the source data for both figures. `check-report` prints `TABLE-3 | attention-L05 | saving 7859.9054 ms | 14.6755%`. Open `results/local-final-diagrams/index.html` for the 30 graph pairs. Every side has its own zoomable SVG and label data. An edge has matching OUT and IN identifiers and an arrow at the receiving port. B1 counts refreshed ciphertexts and B2 counts refreshed pairs. Both can serve multiple successors from one paid node.
+
+To reproduce the earlier seven figure sets and their point tables, run the two commands below. The output contains the original per-block curves and four selected optimized placements. On the recorded analysis machine these steps took about six seconds to generate and less than a second to verify. The Final index above adds the other graph sides.
+
+<!-- run: analysis -->
+```powershell
+& $Num -B analysis/generate_t3.py --output results/local-final-t3
+if ($LASTEXITCODE -ne 0) { throw 'Frozen analysis regeneration failed' }
+& $Num -B analysis/check_t3.py --package results/local-final-t3
+if ($LASTEXITCODE -ne 0) { throw 'Regenerated analysis check failed' }
+```
+
+To inspect just one condition after the fresh solves, run these blocks. The audit checks one key and the diagram directory contains two sides. Substitute `mlp-L14` for `attention-L05` and use new output directories to examine the other module.
+
+<!-- run: single -->
+```powershell
+& $Num -B scripts/final_results.py audit --case attention-L05 --fresh-root results/local-final-formal --baseline-root results/local-final-baseline --out results/local-final-audit-L05
+if ($LASTEXITCODE -ne 0) { throw 'Attention L5 audit failed' }
+& $Num -B scripts/final_results.py diagrams --case attention-L05 --source frozen --out results/local-final-diagrams-L05
+if ($LASTEXITCODE -ne 0) { throw 'Attention L5 diagram generation failed' }
+```
+
+## Interpreting values and time
+
+| Block and input level | Frozen optimized cost (model ms) | Same-level reduction |
+|---|---:|---:|
+| MLP 0–13 | 26,069.9524 | 7.3223–7.3291% |
+| MLP 14 | 21,911.5924 | 22.1113% |
+| Attention 0–5 | 45,698.2664 | 14.6755% |
+| Attention 6–14 | 41,537.6664 | 22.4438% |
+
+The MLP baseline is `28129.6897 + 0.16 × input level` ms. The Attention baseline is 53,558.1718 ms. The percentage denominator is the baseline at the same level. The report's original 30 timed solver calls total 10.6562887 s, with peak sampled optimizer memory of 117.895 MiB. The new formal driver's wall time also includes setup, checking and writes. A Windows CPU rehearsal of that complete driver took about 26 s. Allow roughly a minute for a new numerical pass and additional time for setup and inspecting images. The audit and each generation command write their own elapsed seconds to `receipt.json`. `observations.json` records the fresh solver-only total and sampled memory separately. Hardware and installation time are environment-specific.
+
+[Method and implementation](docs/s2-method.md) · [Instructor rules and metrics](docs/rules-and-metrics.md) · [Source attribution and dependency licences](THIRD_PARTY_NOTICES.md) · [Earlier Proposal and Milestone](reports/README.md)

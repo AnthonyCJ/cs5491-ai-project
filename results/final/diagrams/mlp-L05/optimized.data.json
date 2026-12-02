@@ -1,0 +1,637 @@
+{
+  "case_id": "mlp-L05",
+  "side": "optimized",
+  "input": {
+    "path": "results/T2-FORMAL-20261004-004/runs/mlp-L05-R206/cases/mlp-L05.json",
+    "sha256": "f8d2884e81bbf97f46a27c41f52d66698059280936665c2ae94bf7429fe1f166"
+  },
+  "costs_ms": {
+    "ordinary_ms": "16736.8324",
+    "bootstrap1_ms": "4160.60",
+    "bootstrap2_ms": "5172.52",
+    "modswitch_ms": "0",
+    "total_ms": "26069.9524"
+  },
+  "nodes": [
+    [
+      "X_in_mlp",
+      "Identity",
+      0,
+      "X"
+    ],
+    [
+      "Conj_X_mlp",
+      "Conjugate",
+      0,
+      "Conjugate X"
+    ],
+    [
+      "Mul_mask_mlp",
+      "Mul",
+      1,
+      "X = mask \u00b7 X"
+    ],
+    [
+      "PCMM3_mlp",
+      "PCMM3",
+      2,
+      "X = X \u00b7 Wup"
+    ],
+    [
+      "Mul_affine_mlp",
+      "Mul",
+      1,
+      "X = X\u00b764 & affine X"
+    ],
+    [
+      "GELU_mlp",
+      "PolyEval4",
+      8,
+      "X = GELU(X), deg=127"
+    ],
+    [
+      "PCMM4_mlp",
+      "PCMM4",
+      2,
+      "x = X \u00b7 Wdo"
+    ],
+    [
+      "Add_res_mlp",
+      "Add",
+      0,
+      "x = x + X"
+    ],
+    [
+      "x_mask2_mlp",
+      "Mul",
+      1,
+      "x = mask \u00b7 x"
+    ],
+    [
+      "sum_mu_mlp",
+      "Sum",
+      0,
+      "\u03bc = \u03a3(x)"
+    ],
+    [
+      "mask_mu_mlp",
+      "Mul",
+      1,
+      "\u03bc = mask \u00b7 \u03bc"
+    ],
+    [
+      "div_768_mlp",
+      "Mul",
+      1,
+      "\u03bc = \u03bc / 768"
+    ],
+    [
+      "add_z_mlp",
+      "Add",
+      0,
+      "z = x \u2212 \u03bc"
+    ],
+    [
+      "mul_z_sq_mlp",
+      "Mul",
+      1,
+      "y = z\u00b2"
+    ],
+    [
+      "sum_y_mlp",
+      "Sum",
+      0,
+      "s_y = \u03a3(y)"
+    ],
+    [
+      "mul_var_mlp",
+      "Mul",
+      1,
+      "var = mask\u00b7s_y & affine var"
+    ],
+    [
+      "invsqrt_var_mlp",
+      "PolyEval2",
+      5,
+      "\u03bb = Invsqrt(var), deg=15"
+    ],
+    [
+      "mask_lam_mlp",
+      "Mul",
+      1,
+      "\u03bb = mask \u00b7 \u03bb"
+    ],
+    [
+      "mul_z_gamma_mlp",
+      "Mul",
+      1,
+      "z = z \u00b7 \u03b3"
+    ],
+    [
+      "mul_X_out_mlp",
+      "Mul",
+      1,
+      "X = z \u00b7 \u03bb"
+    ],
+    [
+      "X_out_mlp",
+      "Identity",
+      0,
+      "X"
+    ],
+    [
+      "s2_M0_0_X_in_mlp",
+      "Modswitch",
+      5,
+      "Level 5 to 0"
+    ],
+    [
+      "s2_B1_Conj_X_mlp",
+      "Bootstrap1",
+      0,
+      "Shared B1 after Conj_X_mlp"
+    ],
+    [
+      "s2_B2_Add_res_mlp",
+      "Bootstrap2",
+      0,
+      "Shared B2 after Add_res_mlp"
+    ],
+    [
+      "s2_M2_12_Add_res_mlp",
+      "Modswitch",
+      1,
+      "Level 13 to 12"
+    ],
+    [
+      "s2_M0_9_x_mask2_mlp",
+      "Modswitch",
+      2,
+      "Level 11 to 9"
+    ],
+    [
+      "s2_M0_2_add_z_mlp",
+      "Modswitch",
+      7,
+      "Level 9 to 2"
+    ]
+  ],
+  "edges": [
+    [
+      "X_in_mlp",
+      "s2_M0_0_X_in_mlp",
+      8
+    ],
+    [
+      "s2_M0_0_X_in_mlp",
+      "Conj_X_mlp",
+      8
+    ],
+    [
+      "Conj_X_mlp",
+      "s2_B1_Conj_X_mlp",
+      4
+    ],
+    [
+      "s2_B1_Conj_X_mlp",
+      "Mul_mask_mlp",
+      4
+    ],
+    [
+      "Mul_mask_mlp",
+      "PCMM3_mlp",
+      64
+    ],
+    [
+      "PCMM3_mlp",
+      "Mul_affine_mlp",
+      16
+    ],
+    [
+      "Mul_affine_mlp",
+      "GELU_mlp",
+      16
+    ],
+    [
+      "GELU_mlp",
+      "PCMM4_mlp",
+      16
+    ],
+    [
+      "PCMM4_mlp",
+      "Add_res_mlp",
+      8
+    ],
+    [
+      "X_in_mlp",
+      "Add_res_mlp",
+      8
+    ],
+    [
+      "Add_res_mlp",
+      "s2_B2_Add_res_mlp",
+      8
+    ],
+    [
+      "s2_B2_Add_res_mlp",
+      "s2_M2_12_Add_res_mlp",
+      8
+    ],
+    [
+      "s2_M2_12_Add_res_mlp",
+      "x_mask2_mlp",
+      8
+    ],
+    [
+      "x_mask2_mlp",
+      "sum_mu_mlp",
+      8
+    ],
+    [
+      "x_mask2_mlp",
+      "s2_M0_9_x_mask2_mlp",
+      8
+    ],
+    [
+      "s2_M0_9_x_mask2_mlp",
+      "add_z_mlp",
+      8
+    ],
+    [
+      "sum_mu_mlp",
+      "mask_mu_mlp",
+      1
+    ],
+    [
+      "mask_mu_mlp",
+      "div_768_mlp",
+      1
+    ],
+    [
+      "div_768_mlp",
+      "add_z_mlp",
+      1
+    ],
+    [
+      "add_z_mlp",
+      "mul_z_sq_mlp",
+      8
+    ],
+    [
+      "add_z_mlp",
+      "s2_M0_2_add_z_mlp",
+      8
+    ],
+    [
+      "s2_M0_2_add_z_mlp",
+      "mul_z_gamma_mlp",
+      8
+    ],
+    [
+      "mul_z_sq_mlp",
+      "sum_y_mlp",
+      8
+    ],
+    [
+      "sum_y_mlp",
+      "mul_var_mlp",
+      1
+    ],
+    [
+      "mul_var_mlp",
+      "invsqrt_var_mlp",
+      1
+    ],
+    [
+      "invsqrt_var_mlp",
+      "mask_lam_mlp",
+      1
+    ],
+    [
+      "mask_lam_mlp",
+      "mul_X_out_mlp",
+      1
+    ],
+    [
+      "mul_z_gamma_mlp",
+      "mul_X_out_mlp",
+      8
+    ],
+    [
+      "mul_X_out_mlp",
+      "X_out_mlp",
+      8
+    ]
+  ],
+  "audit": {
+    "latency_decimal_ms": "26069.9524",
+    "n_b1": 4,
+    "n_b2": 4,
+    "n_bootstrap": 8,
+    "depth": 26,
+    "budget": 113,
+    "utilisation": 0.23008849557522124,
+    "l_in": {
+      "X_in_mlp": 5,
+      "s2_M0_0_X_in_mlp": 5,
+      "Conj_X_mlp": 0,
+      "s2_B1_Conj_X_mlp": 0,
+      "Mul_mask_mlp": 14,
+      "PCMM3_mlp": 13,
+      "Mul_affine_mlp": 11,
+      "GELU_mlp": 10,
+      "PCMM4_mlp": 2,
+      "Add_res_mlp": 0,
+      "s2_B2_Add_res_mlp": 0,
+      "s2_M2_12_Add_res_mlp": 13,
+      "x_mask2_mlp": 12,
+      "sum_mu_mlp": 11,
+      "s2_M0_9_x_mask2_mlp": 11,
+      "mask_mu_mlp": 11,
+      "div_768_mlp": 10,
+      "add_z_mlp": 9,
+      "mul_z_sq_mlp": 9,
+      "s2_M0_2_add_z_mlp": 9,
+      "sum_y_mlp": 8,
+      "mul_z_gamma_mlp": 2,
+      "mul_var_mlp": 8,
+      "invsqrt_var_mlp": 7,
+      "mask_lam_mlp": 2,
+      "mul_X_out_mlp": 1,
+      "X_out_mlp": 0
+    },
+    "l_out": {
+      "X_in_mlp": 5,
+      "s2_M0_0_X_in_mlp": 0,
+      "Conj_X_mlp": 0,
+      "s2_B1_Conj_X_mlp": 14,
+      "Mul_mask_mlp": 13,
+      "PCMM3_mlp": 11,
+      "Mul_affine_mlp": 10,
+      "GELU_mlp": 2,
+      "PCMM4_mlp": 0,
+      "Add_res_mlp": 0,
+      "s2_B2_Add_res_mlp": 13,
+      "s2_M2_12_Add_res_mlp": 12,
+      "x_mask2_mlp": 11,
+      "sum_mu_mlp": 11,
+      "s2_M0_9_x_mask2_mlp": 9,
+      "mask_mu_mlp": 10,
+      "div_768_mlp": 9,
+      "add_z_mlp": 9,
+      "mul_z_sq_mlp": 8,
+      "s2_M0_2_add_z_mlp": 2,
+      "sum_y_mlp": 8,
+      "mul_z_gamma_mlp": 1,
+      "mul_var_mlp": 7,
+      "invsqrt_var_mlp": 2,
+      "mask_lam_mlp": 1,
+      "mul_X_out_mlp": 0,
+      "X_out_mlp": 0
+    },
+    "edge_levels": [
+      {
+        "from": "X_in_mlp",
+        "to": "s2_M0_0_X_in_mlp",
+        "ciphertexts": 8,
+        "level": 5
+      },
+      {
+        "from": "s2_M0_0_X_in_mlp",
+        "to": "Conj_X_mlp",
+        "ciphertexts": 8,
+        "level": 0
+      },
+      {
+        "from": "Conj_X_mlp",
+        "to": "s2_B1_Conj_X_mlp",
+        "ciphertexts": 4,
+        "level": 0
+      },
+      {
+        "from": "s2_B1_Conj_X_mlp",
+        "to": "Mul_mask_mlp",
+        "ciphertexts": 4,
+        "level": 14
+      },
+      {
+        "from": "Mul_mask_mlp",
+        "to": "PCMM3_mlp",
+        "ciphertexts": 64,
+        "level": 13
+      },
+      {
+        "from": "PCMM3_mlp",
+        "to": "Mul_affine_mlp",
+        "ciphertexts": 16,
+        "level": 11
+      },
+      {
+        "from": "Mul_affine_mlp",
+        "to": "GELU_mlp",
+        "ciphertexts": 16,
+        "level": 10
+      },
+      {
+        "from": "GELU_mlp",
+        "to": "PCMM4_mlp",
+        "ciphertexts": 16,
+        "level": 2
+      },
+      {
+        "from": "PCMM4_mlp",
+        "to": "Add_res_mlp",
+        "ciphertexts": 8,
+        "level": 0
+      },
+      {
+        "from": "X_in_mlp",
+        "to": "Add_res_mlp",
+        "ciphertexts": 8,
+        "level": 5
+      },
+      {
+        "from": "Add_res_mlp",
+        "to": "s2_B2_Add_res_mlp",
+        "ciphertexts": 8,
+        "level": 0
+      },
+      {
+        "from": "s2_B2_Add_res_mlp",
+        "to": "s2_M2_12_Add_res_mlp",
+        "ciphertexts": 8,
+        "level": 13
+      },
+      {
+        "from": "s2_M2_12_Add_res_mlp",
+        "to": "x_mask2_mlp",
+        "ciphertexts": 8,
+        "level": 12
+      },
+      {
+        "from": "x_mask2_mlp",
+        "to": "sum_mu_mlp",
+        "ciphertexts": 8,
+        "level": 11
+      },
+      {
+        "from": "x_mask2_mlp",
+        "to": "s2_M0_9_x_mask2_mlp",
+        "ciphertexts": 8,
+        "level": 11
+      },
+      {
+        "from": "s2_M0_9_x_mask2_mlp",
+        "to": "add_z_mlp",
+        "ciphertexts": 8,
+        "level": 9
+      },
+      {
+        "from": "sum_mu_mlp",
+        "to": "mask_mu_mlp",
+        "ciphertexts": 1,
+        "level": 11
+      },
+      {
+        "from": "mask_mu_mlp",
+        "to": "div_768_mlp",
+        "ciphertexts": 1,
+        "level": 10
+      },
+      {
+        "from": "div_768_mlp",
+        "to": "add_z_mlp",
+        "ciphertexts": 1,
+        "level": 9
+      },
+      {
+        "from": "add_z_mlp",
+        "to": "mul_z_sq_mlp",
+        "ciphertexts": 8,
+        "level": 9
+      },
+      {
+        "from": "add_z_mlp",
+        "to": "s2_M0_2_add_z_mlp",
+        "ciphertexts": 8,
+        "level": 9
+      },
+      {
+        "from": "s2_M0_2_add_z_mlp",
+        "to": "mul_z_gamma_mlp",
+        "ciphertexts": 8,
+        "level": 2
+      },
+      {
+        "from": "mul_z_sq_mlp",
+        "to": "sum_y_mlp",
+        "ciphertexts": 8,
+        "level": 8
+      },
+      {
+        "from": "sum_y_mlp",
+        "to": "mul_var_mlp",
+        "ciphertexts": 1,
+        "level": 8
+      },
+      {
+        "from": "mul_var_mlp",
+        "to": "invsqrt_var_mlp",
+        "ciphertexts": 1,
+        "level": 7
+      },
+      {
+        "from": "invsqrt_var_mlp",
+        "to": "mask_lam_mlp",
+        "ciphertexts": 1,
+        "level": 2
+      },
+      {
+        "from": "mask_lam_mlp",
+        "to": "mul_X_out_mlp",
+        "ciphertexts": 1,
+        "level": 1
+      },
+      {
+        "from": "mul_z_gamma_mlp",
+        "to": "mul_X_out_mlp",
+        "ciphertexts": 8,
+        "level": 1
+      },
+      {
+        "from": "mul_X_out_mlp",
+        "to": "X_out_mlp",
+        "ciphertexts": 8,
+        "level": 0
+      }
+    ],
+    "node_latency_decimal_ms": {
+      "X_in_mlp": "0",
+      "s2_M0_0_X_in_mlp": "0",
+      "Conj_X_mlp": "1.67",
+      "s2_B1_Conj_X_mlp": "4160.60",
+      "Mul_mask_mlp": "1.3474",
+      "PCMM3_mlp": "7342.04",
+      "Mul_affine_mlp": "1.1485",
+      "GELU_mlp": "5914.76",
+      "PCMM4_mlp": "2850.59",
+      "Add_res_mlp": "0.0379",
+      "s2_B2_Add_res_mlp": "5172.52",
+      "s2_M2_12_Add_res_mlp": "0",
+      "x_mask2_mlp": "1.2148",
+      "sum_mu_mlp": "4.06",
+      "s2_M0_9_x_mask2_mlp": "0",
+      "mask_mu_mlp": "1.1485",
+      "div_768_mlp": "1.0822",
+      "add_z_mlp": "0.0685",
+      "mul_z_sq_mlp": "1.0159",
+      "s2_M0_2_add_z_mlp": "0",
+      "sum_y_mlp": "4.06",
+      "mul_z_gamma_mlp": "0.5518",
+      "mul_var_mlp": "0.9496",
+      "invsqrt_var_mlp": "610.05",
+      "mask_lam_mlp": "0.5518",
+      "mul_X_out_mlp": "0.4855",
+      "X_out_mlp": "0"
+    },
+    "placement_chains": [
+      {
+        "from": "X_in_mlp",
+        "to": "Conj_X_mlp",
+        "inserted_nodes": [
+          "s2_M0_0_X_in_mlp"
+        ]
+      },
+      {
+        "from": "Conj_X_mlp",
+        "to": "Mul_mask_mlp",
+        "inserted_nodes": [
+          "s2_B1_Conj_X_mlp"
+        ]
+      },
+      {
+        "from": "Add_res_mlp",
+        "to": "x_mask2_mlp",
+        "inserted_nodes": [
+          "s2_B2_Add_res_mlp",
+          "s2_M2_12_Add_res_mlp"
+        ]
+      },
+      {
+        "from": "x_mask2_mlp",
+        "to": "add_z_mlp",
+        "inserted_nodes": [
+          "s2_M0_9_x_mask2_mlp"
+        ]
+      },
+      {
+        "from": "add_z_mlp",
+        "to": "mul_z_gamma_mlp",
+        "inserted_nodes": [
+          "s2_M0_2_add_z_mlp"
+        ]
+      }
+    ],
+    "structural_and_level_checks_passed": true
+  }
+}
