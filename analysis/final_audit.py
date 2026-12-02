@@ -20,7 +20,9 @@ METRICS = ("n_b1", "n_b2", "n_bootstrap", "depth", "budget", "utilisation")
 
 
 def match(actual, expected, location):
-    """Compare structured values and report the first differing field or sequence element."""
+    """Compare two scalar or structured values. Return on equality; raise ValueError
+    at the first differing field or sequence position, prefixed by location.
+    """
     if actual == expected:
         return
     if isinstance(actual, dict) and isinstance(expected, dict):
@@ -36,21 +38,34 @@ def match(actual, expected, location):
 
 
 def identify(path):
-    """Describe an input inside the repository in portable coordinates."""
+    """Hash the file at path and return its path and SHA-256.
+
+    Use a repository-relative path for bundled inputs and an absolute path for
+    external reader outputs. An unreadable or missing file stops identification.
+    """
     path = path.resolve()
     name = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
     return {"path": name, "sha256": t3.digest(path)}
 
 
 def graph(case, side):
-    """Normalize the saved baseline and optimizer formats without exchanging sides."""
+    """Return nodes, edges and audit for one placement loaded from a case JSON.
+
+    Callers pass baseline for the instructor's top-level graph or optimized for
+    its validated subrecord. Missing fields in the selected representation fail.
+    """
     if side == "baseline":
         return {"nodes": case["nodes"], "edges": case["edges"], "audit": case["independent_audit"]}
     return {key: case["validated"][key] for key in ("nodes", "edges", "audit")}
 
 
 def score(case, side, reference, originals, context):
-    """Rebuild or audit one whole graph and independently compare exact and instructor costs."""
+    """Score one baseline or optimized case using the teacher module and original graph.
+
+    Audit the instructor baseline, or reconstruct the optimizer solution and check
+    its bound. Return exact component costs in ms, teacher score, error and placement
+    metrics. Disagreements in graph, levels, costs, objective or counts fail the audit.
+    """
     nodes, edges = originals
     placed = graph(case, side)
     level = case["l_init"]
@@ -121,9 +136,14 @@ def score(case, side, reference, originals, context):
 
 
 def placement_differences(frozen, fresh):
-    """Compare logical IDs, edges and their levels; ignore storage order."""
+    """Return field-level differences between frozen and fresh graphs of the same side.
+
+    Compare identified nodes, directed edges, levels and decimal costs independent
+    of storage order. An empty list means these placement fields agree.
+    """
 
     def keyed(g):
+        """Index a normalized graph and its audit by node ID and directed edge."""
         return {
             "nodes": {n[0]: n[1:] for n in g["nodes"]},
             "edges": {
@@ -145,7 +165,14 @@ def placement_differences(frozen, fresh):
 
 
 def run_audit(fresh_root, baseline_root, commit, only=None):
-    """Join new and frozen runs by condition; never replace missing reader output with saved data."""
+    """Compare both placements from fresh runs and frozen inputs by (block, input level).
+
+    fresh_root holds the 30 formal runs; baseline_root holds the calibrated reader
+    baselines. All fresh runs must identify commit. Return an audit dictionary for
+    the selected case ID (or all 30), with hashes, scores in ms, solver seconds and
+    placement differences. Missing cases, wrong provenance or failed scoring stop
+    the audit. Equal-cost changes to optimized placements are reported by field.
+    """
     clock = perf_counter()
     summary, rows, saved, checks, srcs, _, nf, ni = t3.load_inputs()
     provenance = t3.read(T3 / "provenance.json")

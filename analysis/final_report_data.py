@@ -19,10 +19,18 @@ CATEGORIES = (
     ("Total", "total_ms"),
 )
 TABLE3 = "TABLE-3 / report §3 p. 4 Table 3"
+TABLE3_MODULE, TABLE3_LEVEL = "attention", 5
+TABLE3_CASE = f"{TABLE3_MODULE}-L{TABLE3_LEVEL:02}"
 CHAIN_NAMES = ["direct", "M", "B1", "B1 → M", "B2", "B2 → M"]
 
 
 def fees(condition):
+    """Return the four component rows and total for a condition's two frozen placements.
+
+    Each row holds its label, baseline, optimized and baseline-minus-optimized
+    cost in model milliseconds, formatted to four places for the report CSV.
+    Both audited cost dictionaries must contain all five named decimal values.
+    """
     sides = condition["frozen"]
     return [
         [
@@ -36,17 +44,41 @@ def fees(condition):
 
 
 def verify_table3(directory, condition):
-    """Compare physical column names, units and cells to independently audited source values."""
+    """Check the Table 3 CSV and metadata against the Attention L5 audit condition.
+
+    The comparison row identifies the block and level. The two frozen audits
+    supply exact model costs and counts. Return the checked labels, named cells,
+    signed saving, same-level denominator and percentage. A mismatched identity,
+    unit, direction or cell raises ValueError with the report location and field.
+    """
     meta = t3.read(directory / "table-3.data.json")
-    match(meta["unit"], "ms", TABLE3 + " / unit")
+    audit_row = condition["row"]
+    match(condition.get("case_id"), TABLE3_CASE, TABLE3 + " / audit/case_id")
+    match(audit_row.get("case_id"), condition["case_id"], TABLE3 + " / audit/row/case_id")
+    match(audit_row.get("module"), TABLE3_MODULE, TABLE3 + " / audit/row/module")
+    match(audit_row.get("l_init"), TABLE3_LEVEL, TABLE3 + " / audit/row/l_init")
+    match(meta.get("case"), audit_row["case_id"], TABLE3 + " / case")
+    match(meta.get("unit"), "ms", TABLE3 + " / unit")
     with (directory / "table-3.csv").open(encoding="utf-8", newline="") as stream:
-        header, *rows = csv.reader(stream)
+        reader = csv.reader(stream)
+        header, rows = next(reader, []), list(reader)
     match(header, HEADERS, TABLE3 + " / column headers")
+    match(meta.get("difference"), header[3].replace(" − ", " minus "), TABLE3 + " / difference")
     match(len(rows), len(CATEGORIES), TABLE3 + " / fee row count")
-    for row, expected in zip(rows, fees(condition), strict=True):
+    for row, expected, (name, key) in zip(rows, fees(condition), CATEGORIES, strict=True):
         match(len(row), len(HEADERS), TABLE3 + " / " + expected[0] + " / column count")
         for j, cell in enumerate(expected):
             match(row[j], cell, TABLE3 + " / " + expected[0] + " / " + HEADERS[j])
+        for index, side in ((1, "baseline"), (2, "optimized")):
+            field = side + "_" + ("estimated_latency_ms" if key == "total_ms" else key)
+            audited = D(condition["frozen"][side]["costs_ms"][key])
+            match(D(str(audit_row[field])), audited, TABLE3 + " / audit/row/" + field)
+            match(D(row[index]), audited, TABLE3 + " / " + name + " / " + header[index])
+    saving = D(rows[-1][1]) - D(rows[-1][2])
+    percentage = saving / D(rows[-1][1]) * 100
+    match(D(rows[-1][3]), saving, TABLE3 + " / Total / " + header[3])
+    match(D(str(audit_row["saving_ms"])), saving, TABLE3 + " / audit/row/saving_ms")
+    match(D(str(audit_row["reduction_percent"])), percentage, TABLE3 + " / audit/row/reduction_percent")
     match(rows[-1][-1], "7859.9054", TABLE3 + " / net saving")
     return {
         **meta,
@@ -54,7 +86,7 @@ def verify_table3(directory, condition):
         "rows": rows,
         "signed_saving_ms": rows[-1][-1],
         "same_level_denominator_ms": rows[-1][1],
-        "percentage_4dp": f"{D(rows[-1][-1])/D(rows[-1][1])*100:.4f}",
+        "percentage_4dp": f"{percentage:.4f}",
         "B1_ciphertexts": [
             condition["frozen"][s]["metrics"]["n_b1"] for s in ("baseline", "optimized")
         ],
@@ -63,6 +95,13 @@ def verify_table3(directory, condition):
 
 
 def focus_path(condition):
+    """Read the two frozen Attention L5 graphs for the inverse-square-root path in Figure 2.
+
+    The condition's input paths select the instructor baseline and the saved optimum.
+    Return an entry per side with ordered nodes, main and merge edges, input levels
+    and node fees in model ms. A missing edge or node, unexpected delivery level,
+    ciphertext count or cost difference fails the figure check.
+    """
     result = {}
     chains = {
         "baseline": [
@@ -120,7 +159,11 @@ def focus_path(condition):
 
 
 def draw_focus(focus, path):
-    """Render both local paths, including the mask inputs and node costs, from verified edge fields."""
+    """Write Figure 2 as SVG at path using both frozen sides returned by focus_path.
+
+    Draw the main path, incoming mask, delivered levels, ciphertexts and node fees
+    in ms. The two sides must supply the named edges and a mask input to each merge.
+    """
     root = ET.Element(
         "{" + SVG + "}svg",
         {
@@ -201,7 +244,11 @@ def draw_focus(focus, path):
 
 
 def draw_curves(rows, out):
-    """Use the report's circle/square mapping and emit the exact unrounded point records."""
+    """Write fig-1.svg and fig-1.data.json in out from ordered frozen comparison rows.
+
+    Plot baseline circles and optimized squares in model ms and keep the unrounded
+    source rows. A missing or reordered level in either block fails the figure check.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
@@ -239,6 +286,14 @@ def draw_curves(rows, out):
 
 
 def examples(conditions):
+    """Return the model, shared-refresh, threshold and MLP examples for the report.
+
+    Index conditions by case ID. Read the validated tiny shared-B1 solution; compare
+    frozen optimized MLP L13/L14 and Attention L5/L6, with same-level baseline
+    savings from the audit rows. Trace the MLP L0 baseline and L14 optimum for the
+    conjugation example. Missing nodes or edges, wrong levels, charges or refresh
+    locations fail the checks. The caller writes the returned evidence.
+    """
     tiny_path = ROOT / "results/S3-OPT-001/tiny-examples.json"
     tiny = next(
         c for c in t3.read(tiny_path)["examples"] if c["id"] == "shared-refresh-different-drops"
@@ -344,6 +399,16 @@ def examples(conditions):
 
 
 def generate(audit, out):
+    """Write report data into a fresh output directory from the full 30-condition audit.
+
+    Use frozen baseline and optimized placements for Tables 1–3 and Figures 1–2.
+    Keep the fresh and frozen solver seconds and memory observations separate.
+    Write comparison.csv, tables/, figures/, observations.json and the 84-entry
+    index.json. Return counts, the checked Table 3 and resource summaries. An
+    incomplete or misordered grid, inconsistent evidence or existing tables/ or
+    figures/ directory stops generation.
+    """
+    match(len(audit["conditions"]), 30, "report-data/full audit condition count")
     conditions = {c["case_id"]: c for c in audit["conditions"]}
     rows = [c["row"] for c in conditions.values()]
     match(
@@ -385,7 +450,7 @@ def generate(audit, out):
             }
         )
     t3.write_csv(tables / "table-2.csv", table2)
-    l5 = conditions["attention-L05"]
+    l5 = conditions[TABLE3_CASE]
     with (tables / "table-3.csv").open("w", newline="", encoding="utf-8") as stream:
         w = csv.writer(stream)
         w.writerow(HEADERS)
@@ -394,7 +459,7 @@ def generate(audit, out):
         tables / "table-3.data.json",
         {
             "unit": "ms",
-            "case": "attention-L05",
+            "case": l5["row"]["case_id"],
             "meaning": "Whole-graph instructor-model estimated latency",
             "difference": "Baseline minus optimized",
         },

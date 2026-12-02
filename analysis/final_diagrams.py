@@ -19,19 +19,26 @@ FILL = {"Bootstrap1": "#fff0cf", "Bootstrap2": "#eee8ff", "Modswitch": "#edf1f6"
 
 
 def tag(parent, name, **attributes):
+    """Append and return an SVG element, converting Python-style attribute names to SVG names."""
     return ET.SubElement(
         parent, "{" + SVG + "}" + name, {k.replace("_", "-"): str(v) for k, v in attributes.items()}
     )
 
 
 def label(parent, x, y, value, size=15, **attrs):
+    """Append an SVG text label at (x, y) in viewBox coordinates and return the element."""
     node = tag(parent, "text", x=x, y=y, font_size=size, **attrs)
     node.text = str(value)
     return node
 
 
 def placement_svg(case_id, side, placed, source, costs):
-    """Lay nodes in dependency order. Distinct ports and disjoint interval lanes keep each edge traceable."""
+    """Return SVG bytes for one identified frozen baseline or optimized graph.
+
+    placed supplies nodes, edges and audited levels; source and costs identify
+    the input and its exact model fees. Route edges between individually labelled
+    ports. A cycle, missing edge or contradictory delivery level prevents rendering.
+    """
     nodes, edges, audit = placed["nodes"], placed["edges"], placed["audit"]
     incoming, outgoing = defaultdict(list), defaultdict(list)
     edge_label = {(e["from"], e["to"]): (e["level"], e["ciphertexts"]) for e in audit["edge_levels"]}
@@ -199,7 +206,12 @@ def placement_svg(case_id, side, placed, source, costs):
 
 
 def verify_side(svg_path, data_path, case_id, side, expected, source):
-    """Reopen both outputs and match node/edge identities, actual SVG text, direction and exact fees."""
+    """Reopen one side's SVG and label JSON and check them against its frozen input.
+
+    expected contains nodes, edges and audit; source gives the original path and
+    digest. Return on success. Missing ports, reversed edges, incorrect visible
+    labels, changed fees or provenance fail with the affected graph or element.
+    """
     data = t3.read(data_path)
     for field in ("nodes", "edges", "audit"):
         match(data[field], expected[field], f"{case_id}/{side}/{field}")
@@ -256,7 +268,12 @@ def verify_side(svg_path, data_path, case_id, side, expected, source):
 
 
 def draw_pairs(out, only=None):
-    """Produce pair navigation and verified, zoomable SVG/JSON files from each side's own frozen graph."""
+    """Write the diagram index and SVG/JSON pair for every level or one selected case.
+
+    Read each baseline from S1 and each optimum from the saved T2 placement.
+    Return per-side source hashes, counts, model costs and render/check seconds.
+    Unknown case IDs, existing case directories or failed output checks stop the run.
+    """
     _, rows, cases, _, sources, _, _, _ = t3.load_inputs()
     receipt, html_rows = [], []
     for row, src in zip(rows, sources, strict=True):

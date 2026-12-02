@@ -17,10 +17,14 @@ sys.path[:0] = [str(ROOT / "analysis"), str(ROOT / "src"), str(ROOT / "experimen
 import generate_t3 as t3
 from final_audit import identify, match, run_audit
 from final_diagrams import draw_pairs
-from final_report_data import generate, verify_table3
+from final_report_data import TABLE3, TABLE3_CASE, generate, verify_table3
 
 
 def revision(ref):
+    """Resolve a Git revision expression in the grading checkout and return its full object ID.
+
+    Git must resolve ref, such as HEAD or HEAD^{tree}, in this repository.
+    """
     return subprocess.check_output(
         [
             "git",
@@ -37,6 +41,11 @@ def revision(ref):
 
 
 def parser():
+    """Build the command parser for input checks, audits, report data and frozen diagrams.
+
+    Parsing requires a fresh-output path for generators and a selection for audits
+    and diagrams. check-report reads an existing audit and report directory.
+    """
     args = argparse.ArgumentParser(description=__doc__)
     subs = args.add_subparsers(dest="command", required=True)
     for name in ("preflight", "audit", "report-data", "diagrams", "check-report"):
@@ -60,7 +69,11 @@ def parser():
 
 
 def preflight():
-    """Verify the declared interpreter, 19 installed versions, instructor hash and frozen manifests."""
+    """Return interpreter, dependency and frozen-input evidence for this checkout.
+
+    Read the installed versions and the pinned teacher, T2 inputs and artifacts.
+    A missing dependency, hash or version mismatch stops verification before solving.
+    """
     packages = {}
     for line in (ROOT / "requirements-s2.txt").read_text(encoding="utf-8-sig").splitlines():
         if "==" in line:
@@ -89,6 +102,13 @@ def preflight():
 
 
 def main():
+    """Run one public command from the grading root using the checked-out commit and tree.
+
+    Audit joins fresh runs to frozen placements. Generators write new directories
+    and receipts; check-report reads an existing audit and prints the verified
+    Table 3 fields. Wrong revisions, missing inputs or failed checks return a
+    nonzero process exit through the CLI.
+    """
     args = parser().parse_args()
     if Path.cwd().resolve() != ROOT:
         raise ValueError("Run from the grading repository root.")
@@ -96,11 +116,14 @@ def main():
     commit, tree = revision("HEAD"), revision("HEAD^{tree}")
     if args.command == "check-report":
         audit = t3.read(args.audit)
-        match(audit["candidate_commit"], commit, "check-report/audit commit")
-        l5 = next(c for c in audit["conditions"] if c["case_id"] == "attention-L05")
-        result = verify_table3(args.report / "tables", l5)
+        match(audit["candidate_commit"], commit, TABLE3 + " / audit/candidate_commit")
+        match(audit["candidate_tree"], tree, TABLE3 + " / audit/candidate_tree")
+        selected = [c for c in audit["conditions"] if c.get("case_id") == TABLE3_CASE]
+        match(len(selected), 1, TABLE3 + " / audit/case_id count for " + TABLE3_CASE)
+        result = verify_table3(args.report / "tables", selected[0])
         print(
-            f"TABLE-3 | attention-L05 | saving {result['signed_saving_ms']} ms | {result['percentage_4dp']}%"
+            f"TABLE-3 | {result['case']} | saving {result['signed_saving_ms']} {result['unit']} | "
+            f"{result['percentage_4dp']}% | {result['difference']}"
         )
         return
     out = args.out.resolve()
